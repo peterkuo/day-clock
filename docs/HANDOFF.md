@@ -1,0 +1,28 @@
+# day-clock 接手紀錄
+
+## 目標與使用情境
+- **專案定位**：`clock` 的高齡／舊平板專版（老人專用｜日夜清楚桌邊日曆鐘），將家中淘汰的舊 iPad／Android 平板變成無印良品風格的實體桌邊日曆鐘。
+- **核心設計**：
+  1. 超大等寬數字時間＋白話時段詞（清晨／上午／中午／下午／傍晚／晚上／深夜），預設 12 小時制。
+  2. 超大國曆年月日與星期幾＋內嵌離線農曆與 24 節氣查表（`lunar.js`，覆蓋 2024–2035，標示初一、十五與節氣）。
+  3. 底部「今日一句叮嚀」＋星期一～日固定循環事項（可由家屬預先設定）。
+  4. 自動日夜模式（預設 06:00–18:59 柔白紙感高對比、19:00–05:59 低眩光暖琥珀炭黑）＋ Wake Lock 優雅降級。
+  5. **零誤觸鐵律**：主畫面完全無設定按鈕，須長按右上角低調圓點 2 秒才解鎖進入家屬設定頁。
+
+## 施工前查核與適用條件
+- 查核日期：2026-12-25
+- 依據 `webapp-kit/AGENTS.md`、`docs/TASTE.md`、`publishing.md` 與 `simple-stopwatch` 長輩零誤觸精神建立首版 `v001 · Beta`。
+- 全裝置支援，優先針對舊平板橫直向自適應與手機畫面優化；瀏覽器腳本嚴守 ES2018 語法並提供 `<dialog>` 無 `showModal()` 降級。
+
+## 預覽編號與檔案分工
+- `version.js`：`const RELEASE = 'v001';`（頁首顯示 `v001 · Beta` 與純文字 `by TaiOne`）。
+- 瀏覽器端檔案：`index.html`、`style.css`、`lunar.js`、`locales.js`、`home-names.js`、`app.js`、`site.js`、`download.js`、`versions.js`、`sw.js`、`offline.html`、`manifest*.webmanifest`、`icons/app-{180,192,512}.png`。
+- 建置與驗收工具：`tools/icons.mjs`、`tools/home.mjs`、`tools/offline.mjs`、`tools/prepare-preview.mjs`、`tools/preview.mjs`、`tools/verify.mjs`、`tools/smoke.mjs`、`tools/publish.mjs`、`tools/history.mjs`。
+
+## 正式站瀏覽統計與清單狀態
+- GoatCounter 端點 `https://taione.goatcounter.com/count`，僅於正式站 `https://peterkuo.github.io/day-clock/` 線上頂層瀏覽時送出固定路徑 `/day-clock/` 與標題 `day-clock`。
+- Local 測試清單與 GitHub 公開目錄投遞箱狀態於發布後補齊並更新於此。
+
+## 已測項目與結果、已知限制
+- 待執行 `node --test tools/verify.mjs`、`stability-lint.mjs`、`stability-smoke.mjs` 與線上 Pages 驗收後補齊完整實測紀錄。
+- 已知限制：舊款 iPadOS 瀏覽器不支援 Web Wake Lock API，已於家屬設定頁提供系統「自動鎖定：永不」搭配插電建議；離線農曆查表覆蓋 2024–2035，超出範圍時安全隱藏農曆列不崩潰。

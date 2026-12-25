@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en" data-theme="day" data-size="large">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Day Clock — a large-print, zero-button day and night bedside calendar clock with offline lunar dates and family reminders for older adults.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Day Clock">
+  <meta property="og:description" content="A calm, high-contrast day/night bedside calendar clock with offline lunar dates and family reminders for older adults.">
+  <title>Day Clock</title>
+  <meta name="apple-mobile-web-app-title" content="Day Clock">
+  <meta name="application-name" content="Day Clock">
+  <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/day-clock/">
+  <meta property="og:image" content="https://peterkuo.github.io/day-clock/icons/app-512.png">
+  <link rel="canonical" href="https://peterkuo.github.io/day-clock/">
+  <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/day-clock/">
+  <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/day-clock/?lang=en">
+  <link rel="alternate" hreflang="zh-TW" href="https://peterkuo.github.io/day-clock/?lang=zh-TW">
+  <link rel="alternate" hreflang="zh-CN" href="https://peterkuo.github.io/day-clock/?lang=zh-CN">
+  <link rel="alternate" hreflang="ja" href="https://peterkuo.github.io/day-clock/?lang=ja">
+  <link rel="alternate" hreflang="ko" href="https://peterkuo.github.io/day-clock/?lang=ko">
+  <link rel="alternate" hreflang="es" href="https://peterkuo.github.io/day-clock/?lang=es">
+  <link rel="alternate" hreflang="pt" href="https://peterkuo.github.io/day-clock/?lang=pt">
+  <link rel="alternate" hreflang="fr" href="https://peterkuo.github.io/day-clock/?lang=fr">
+  <link rel="alternate" hreflang="de" href="https://peterkuo.github.io/day-clock/?lang=de">
+  <link rel="alternate" hreflang="it" href="https://peterkuo.github.io/day-clock/?lang=it">
+  <link rel="alternate" hreflang="ru" href="https://peterkuo.github.io/day-clock/?lang=ru">
+  <link rel="alternate" hreflang="tr" href="https://peterkuo.github.io/day-clock/?lang=tr">
+  <link rel="alternate" hreflang="ar" href="https://peterkuo.github.io/day-clock/?lang=ar">
+  <link rel="alternate" hreflang="hi" href="https://peterkuo.github.io/day-clock/?lang=hi">
+  <link rel="alternate" hreflang="bn" href="https://peterkuo.github.io/day-clock/?lang=bn">
+  <link rel="alternate" hreflang="id" href="https://peterkuo.github.io/day-clock/?lang=id">
+  <link rel="alternate" hreflang="vi" href="https://peterkuo.github.io/day-clock/?lang=vi">
+  <link rel="alternate" hreflang="th" href="https://peterkuo.github.io/day-clock/?lang=th">
+  <link id="installManifest" rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./home-names.js"></script>
+  <script defer src="./lunar.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header>
+      <span class="version-line" dir="ltr"><small id="version"></small> <small class="credit">by TaiOne</small></span>
+      <div class="corner-gate">
+        <span id="holdHint" class="hold-hint" role="status" aria-live="polite"></span>
+        <button id="settingsDot" type="button" aria-label="Family settings" aria-haspopup="dialog">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="ring-track" cx="18" cy="18" r="14"/>
+            <circle id="holdRing" class="ring-fill" cx="18" cy="18" r="14"/>
+            <circle class="dot-core" cx="18" cy="18" r="3.5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="clock-stage" aria-live="off">
+      <div class="time-row">
+        <div class="period-chip">
+          <svg id="periodIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <span id="periodLabel">Afternoon</span>
+        </div>
+        <div class="time-digits" dir="ltr">
+          <span id="clockTime">3:45</span><span id="clockSec" class="clock-sec" hidden>:00</span>
+        </div>
+      </div>
+
+      <div class="date-block">
+        <div id="dateMain" class="date-main"></div>
+        <div id="lunarRow" class="lunar-row">
+          <span id="lunarText"></span>
+          <span id="lunarBadges" class="lunar-badges"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="reminderCard" class="reminder-card" aria-labelledby="reminderTitle">
+      <div id="reminderTitle" class="reminder-head" data-text="reminderHeading">Today's note</div>
+      <p id="reminderText" class="reminder-text"></p>
+      <p id="reminderWeekly" class="reminder-weekly" hidden></p>
+    </section>
+  </main>
+
+  <dialog id="settingsDialog" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="settingsTitle">Family settings &amp; guide</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <section class="settings-section" aria-labelledby="secReminder">
+      <h3 id="secReminder" data-text="reminderHeading">Today's note</h3>
+      <label class="field-label" for="noteInput" data-text="reminderLabel">Today's note for your elder</label>
+      <textarea id="noteInput" rows="2" maxlength="160" placeholder="e.g. Clinic visit at 2 PM"></textarea>
+      <div class="preset-row">
+        <button id="presetMed" type="button" class="chip-btn" data-text="presetMed">Medicine &amp; water</button>
+        <button id="presetClinic" type="button" class="chip-btn" data-text="presetClinic">Clinic visit</button>
+        <button id="presetWarm" type="button" class="chip-btn" data-text="presetWarm">Wear warm layer</button>
+        <button id="clearNoteBtn" type="button" class="chip-btn chip-clear" data-text="clearNote">Clear</button>
+      </div>
+      <label class="check-row">
+        <input id="defaultTipToggle" type="checkbox">
+        <span data-text="defaultTipToggle">Show gentle reminder when no note is set</span>
+      </label>
+
+      <details class="weekly-details">
+        <summary data-text="weeklyHeading">Weekly repeating notes (Mon–Sun)</summary>
+        <div class="weekly-grid">
+          <label class="weekly-item"><span data-text="wd1">Monday</span><input id="wk1" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd2">Tuesday</span><input id="wk2" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd3">Wednesday</span><input id="wk3" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd4">Thursday</span><input id="wk4" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd5">Friday</span><input id="wk5" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd6">Saturday</span><input id="wk6" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd0">Sunday</span><input id="wk0" type="text" maxlength="100"></label>
+        </div>
+      </details>
+    </section>
+
+    <section class="settings-section" aria-labelledby="secDisplay">
+      <h3 id="secDisplay" data-text="displayHeading">Display &amp; Day/Night</h3>
+      <label class="setting-row"><span data-text="themeModeLabel">Day / Night mode</span>
+        <select id="themeMode">
+          <option value="auto" data-text="themeAuto">Automatic</option>
+          <option value="day" data-text="themeDay">Always day</option>
+          <option value="night" data-text="themeNight">Always night</option>
+        </select>
+      </label>
+      <div id="scheduleRow" class="schedule-row">
+        <label class="setting-row"><span data-text="dayStartLabel">Day starts at</span>
+          <select id="dayStart">
+            <option value="5">05:00</option>
+            <option value="6">06:00</option>
+            <option value="7">07:00</option>
+            <option value="8">08:00</option>
+            <option value="9">09:00</option>
+          </select>
+        </label>
+        <label class="setting-row"><span data-text="nightStartLabel">Night starts at</span>
+          <select id="nightStart">
+            <option value="17">17:00</option>
+            <option value="18">18:00</option>
+            <option value="19">19:00</option>
+            <option value="20">20:00</option>
+            <option value="21">21:00</option>
+            <option value="22">22:00</option>
+          </select>
+        </label>
+      </div>
+      <label class="setting-row"><span data-text="hourFormatLabel">Clock format</span>
+        <select id="hourFormat">
+          <option value="12" data-text="format12h">12-hour</option>
+          <option value="24" data-text="format24h">24-hour</option>
+        </select>
+      </label>
+      <label class="setting-row"><span data-text="fontSizeLabel">Text size</span>
+        <select id="fontSize">
+          <option value="standard" data-text="sizeStandard">Standard</option>
+          <option value="large" data-text="sizeLarge">Large</option>
+          <option value="xlarge" data-text="sizeXLarge">Extra large</option>
+        </select>
+      </label>
+      <label class="check-row">
+        <input id="showSeconds" type="checkbox">
+        <span data-text="showSecondsLabel">Show seconds</span>
+      </label>
+    </section>
+
+    <section class="settings-section" aria-labelledby="secWake">
+      <h3 id="secWake" data-text="wakeLockHeading">Keep screen awake</h3>
+      <p id="wakeLockInfo" class="muted-note"></p>
+    </section>
+
+    <div class="share-box">
+      <button id="share" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/>
+        </svg>
+        <span data-text="share">Share this app</span>
+      </button>
+      <span id="shareStatus" role="status" aria-live="polite"></span>
+    </div>
+
+    <label class="setting-row"><span data-text="language">Language</span>
+      <select id="language" aria-label="Language"></select>
+    </label>
+    <p data-text="usage"></p>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="day-clock.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+
+  <aside id="errorBanner" class="error-banner" role="alert" hidden>
+    <p data-text="errorNotice">Something went wrong.</p>
+    <div class="error-actions">
+      <button id="errorReset" type="button" data-text="errorReset">Reset &amp; reload</button>
+      <button id="errorReload" type="button" data-text="errorReload">Reload</button>
+    </div>
+  </aside>
+</body>
+</html>
