@@ -34,3 +34,9 @@
 1. 冷卻期（`2026-12-25T08:25:36Z`）過後，在 `webapp-kit` 執行 `node tools/gh-throttle.mjs acquire --wait 600 --owner "conv-day-clock"`。
 2. 建立公開儲存庫 `peterkuo/day-clock`、設定 About 與 Website `https://peterkuo.github.io/day-clock/`、推送 `main` 並開啟 GitHub Pages（`main` `/`）。
 3. 驗證 `https://peterkuo.github.io/day-clock/` 回傳 200 且含 `v001`，再執行 `catalog.mjs --refresh` 與 `directory-queue.mjs enqueue day-clock --version v001 --sha <HEAD_SHA> --url https://peterkuo.github.io/day-clock/`，最後將 `session-status.mjs` 更新為 `done`。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/day-clock](https://github.com/peterkuo/day-clock)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/day-clock/](https://peterkuo.github.io/day-clock/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `a46fcb4ad238b9ea30179bf35b70e1e8684fa17b`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
