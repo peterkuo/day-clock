@@ -454,12 +454,26 @@ test('clock periods, day/night themes, reminders and corrupt storage resilience'
     assert.equal(restored.fontSize, 'large');
   }
 
-  const r1 = appLogic.resolveReminder({ ...auto, dailyNote: '回診帶健保卡', weeklyNotes: ['', '', '', '', '', '復健', ''] }, 5, messages['zh-TW']);
+  const r1 = appLogic.resolveReminder({ ...auto, dailyNote: '回診帶健保卡', dailyNoteDate: '2026-12-26', weeklyNotes: ['', '', '', '', '', '復健', ''] }, 5, messages['zh-TW'], '2026-12-26');
   assert.equal(r1.visible, true);
   assert.equal(r1.main, '回診帶健保卡');
   assert.match(r1.sub, /復健/);
-  const r2 = appLogic.resolveReminder({ ...auto, showDefaultTip: false }, 1, messages['zh-TW']);
+  const rExpired = appLogic.resolveReminder({ ...auto, dailyNote: '昨天看牙醫', dailyNoteDate: '2026-12-25', dailyNoteTodayOnly: true, showDefaultTip: false }, 6, messages['zh-TW'], '2026-12-26');
+  assert.equal(rExpired.visible, false);
+  const rPinned = appLogic.resolveReminder({ ...auto, dailyNote: '每日量血壓', dailyNoteDate: '2026-12-25', dailyNoteTodayOnly: false, showDefaultTip: false }, 6, messages['zh-TW'], '2026-12-26');
+  assert.equal(rPinned.visible, true);
+  assert.equal(rPinned.main, '每日量血壓');
+  const r2 = appLogic.resolveReminder({ ...auto, showDefaultTip: false }, 1, messages['zh-TW'], '2026-12-26');
   assert.equal(r2.visible, false);
+
+  const restoredExtra = appLogic.restoreSettings('{"dailyNote":"吃藥","dailyNoteDate":"2026-12-26","dailyNoteTodayOnly":false,"showLunar":false}');
+  assert.equal(restoredExtra.dailyNoteDate, '2026-12-26');
+  assert.equal(restoredExtra.dailyNoteTodayOnly, false);
+  assert.equal(restoredExtra.showLunar, false);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.holdUnlocking.includes('{s}'), lang + ' holdUnlocking placeholder');
+  }
+  assert.match(read('style.css'), /dialog\[open\]\s*\{[\s\S]*top:\s*0;[\s\S]*right:\s*0;[\s\S]*bottom:\s*0;[\s\S]*left:\s*0;/);
 });
 
 test('ES2018 compatibility and zero-misoperation main screen', () => {

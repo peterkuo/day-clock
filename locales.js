@@ -86,7 +86,13 @@ var messages = {
     "moreAppsLabel": "Browse more apps by TaiOne",
     "errorNotice": "Something went wrong. You can reload or reset settings.",
     "errorReset": "Reset & reload",
-    "errorReload": "Reload"
+    "errorReload": "Reload",
+    "holdUnlocking": "Hold to unlock ({s}s)…",
+    "todayOnlyToggle": "Show today only (auto-clear tomorrow)",
+    "undoNote": "Undo previous note",
+    "showLunarLabel": "Show lunar date & solar terms",
+    "moreInfoHeading": "Share, offline install & more",
+    "doneBtn": "Done, back to clock"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -173,7 +179,13 @@ var messages = {
     "moreAppsLabel": "瀏覽更多 TaiOne 的小工具",
     "errorNotice": "畫面發生異常，請重新載入或重設偏好。",
     "errorReset": "重設並重載",
-    "errorReload": "重新載入"
+    "errorReload": "重新載入",
+    "holdUnlocking": "按住解鎖設定（{s} 秒）…",
+    "todayOnlyToggle": "僅限今日顯示（明天自動清空）",
+    "undoNote": "復原剛才內容",
+    "showLunarLabel": "顯示農曆與節氣",
+    "moreInfoHeading": "分享、離線安裝與更多資訊",
+    "doneBtn": "完成，回到時鐘"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -260,7 +272,13 @@ var messages = {
     "moreAppsLabel": "浏览更多 TaiOne 的小工具",
     "errorNotice": "页面发生异常，请刷新或重置偏好设置。",
     "errorReset": "重置并刷新",
-    "errorReload": "刷新"
+    "errorReload": "刷新",
+    "holdUnlocking": "按住解锁设置（{s} 秒）…",
+    "todayOnlyToggle": "仅限今日显示（明天自动清空）",
+    "undoNote": "撤销刚才内容",
+    "showLunarLabel": "显示农历与节气",
+    "moreInfoHeading": "分享、离线安装与更多信息",
+    "doneBtn": "完成，回到时钟"
   },
   "ja": {
     "name": "日本語",
@@ -347,7 +365,13 @@ var messages = {
     "moreAppsLabel": "TaiOne の他のアプリを見る",
     "errorNotice": "エラーが発生しました。再読み込みまたは設定を初期化してください。",
     "errorReset": "初期化して再読込",
-    "errorReload": "再読み込み"
+    "errorReload": "再読み込み",
+    "holdUnlocking": "長押しで設定を開く（残り {s} 秒）…",
+    "todayOnlyToggle": "今日だけ表示（明日は自動消去）",
+    "undoNote": "前のメモに戻す",
+    "showLunarLabel": "旧暦と二十四節気を表示",
+    "moreInfoHeading": "共有・オフライン保存・詳細",
+    "doneBtn": "完了して時計に戻る"
   },
   "ko": {
     "name": "한국어",
@@ -434,7 +458,13 @@ var messages = {
     "moreAppsLabel": "TaiOne의 다른 앱 둘러보기",
     "errorNotice": "문제가 발생했습니다. 새로고침하거나 설정을 초기화해 주세요.",
     "errorReset": "초기화 및 새로고침",
-    "errorReload": "새로고침"
+    "errorReload": "새로고침",
+    "holdUnlocking": "길게 눌러 설정 열기 ({s}초)…",
+    "todayOnlyToggle": "오늘만 표시 (내일 자동 삭제)",
+    "undoNote": "이전 메모 되돌리기",
+    "showLunarLabel": "음력 및 절기 표시",
+    "moreInfoHeading": "공유, 오프라인 설치 및 더보기",
+    "doneBtn": "완료, 시계로 돌아가기"
   },
   "es": {
     "name": "Español",
@@ -521,7 +551,13 @@ var messages = {
     "moreAppsLabel": "Ver más apps de TaiOne",
     "errorNotice": "Algo salió mal. Puedes recargar o restablecer los ajustes.",
     "errorReset": "Restablecer y recargar",
-    "errorReload": "Recargar"
+    "errorReload": "Recargar",
+    "holdUnlocking": "Mantén pulsado para abrir ({s} s)…",
+    "todayOnlyToggle": "Mostrar solo hoy (se borra mañana)",
+    "undoNote": "Deshacer nota anterior",
+    "showLunarLabel": "Mostrar fecha lunar y términos solares",
+    "moreInfoHeading": "Compartir, instalación sin conexión y más",
+    "doneBtn": "Listo, volver al reloj"
   },
   "pt": {
     "name": "Português",
@@ -608,7 +644,13 @@ var messages = {
     "moreAppsLabel": "Ver mais apps de TaiOne",
     "errorNotice": "Algo deu errado. Recarregue ou redefina as preferências.",
     "errorReset": "Redefinir e recarregar",
-    "errorReload": "Recarregar"
+    "errorReload": "Recarregar",
+    "holdUnlocking": "Mantenha pressionado para abrir ({s}s)…",
+    "todayOnlyToggle": "Mostrar só hoje (limpar amanhã)",
+    "undoNote": "Desfazer nota anterior",
+    "showLunarLabel": "Mostrar data lunar e termos solares",
+    "moreInfoHeading": "Compartilhar, instalar offline e mais",
+    "doneBtn": "Concluído, voltar ao relógio"
   },
   "fr": {
     "name": "Français",
@@ -695,7 +737,13 @@ var messages = {
     "moreAppsLabel": "Découvrir plus d'apps de TaiOne",
     "errorNotice": "Une erreur est survenue. Rechargez ou réinitialisez les réglages.",
     "errorReset": "Réinitialiser et recharger",
-    "errorReload": "Recharger"
+    "errorReload": "Recharger",
+    "holdUnlocking": "Maintenez appuyé pour ouvrir ({s} s)…",
+    "todayOnlyToggle": "Afficher aujourd’hui seulement (effacé demain)",
+    "undoNote": "Rétablir la note précédente",
+    "showLunarLabel": "Afficher la date lunaire et les termes solaires",
+    "moreInfoHeading": "Partager, installation hors ligne et plus",
+    "doneBtn": "Terminé, retour à l’horloge"
   },
   "de": {
     "name": "Deutsch",
@@ -782,7 +830,13 @@ var messages = {
     "moreAppsLabel": "Weitere Apps von TaiOne ansehen",
     "errorNotice": "Etwas ist schiefgelaufen. Bitte neu laden oder zurücksetzen.",
     "errorReset": "Zurücksetzen & neu laden",
-    "errorReload": "Neu laden"
+    "errorReload": "Neu laden",
+    "holdUnlocking": "Zum Öffnen gedrückt halten ({s} s)…",
+    "todayOnlyToggle": "Nur heute anzeigen (morgen automatisch löschen)",
+    "undoNote": "Vorherige Notiz wiederherstellen",
+    "showLunarLabel": "Monddatum und Sonnenbegriffe anzeigen",
+    "moreInfoHeading": "Teilen, Offline-Installation & mehr",
+    "doneBtn": "Fertig, zurück zur Uhr"
   },
   "it": {
     "name": "Italiano",
@@ -869,7 +923,13 @@ var messages = {
     "moreAppsLabel": "Scopri altre app di TaiOne",
     "errorNotice": "Si è verificato un errore. Ricarica o ripristina le impostazioni.",
     "errorReset": "Ripristina e ricarica",
-    "errorReload": "Ricarica"
+    "errorReload": "Ricarica",
+    "holdUnlocking": "Tieni premuto per aprire ({s} s)…",
+    "todayOnlyToggle": "Mostra solo oggi (si cancella domani)",
+    "undoNote": "Ripristina nota precedente",
+    "showLunarLabel": "Mostra data lunare e termini solari",
+    "moreInfoHeading": "Condividi, installazione offline e altro",
+    "doneBtn": "Fatto, torna all’orologio"
   },
   "ru": {
     "name": "Русский",
@@ -956,7 +1016,13 @@ var messages = {
     "moreAppsLabel": "Смотреть другие приложения TaiOne",
     "errorNotice": "Произошла ошибка. Обновите страницу или сбросьте настройки.",
     "errorReset": "Сбросить и обновить",
-    "errorReload": "Обновить"
+    "errorReload": "Обновить",
+    "holdUnlocking": "Удерживайте для открытия ({s} с)…",
+    "todayOnlyToggle": "Показать только сегодня (очистится завтра)",
+    "undoNote": "Вернуть прежнюю заметку",
+    "showLunarLabel": "Показывать лунный календарь и сезоны",
+    "moreInfoHeading": "Поделиться, офлайн-установка и ещё",
+    "doneBtn": "Готово, вернуться к часам"
   },
   "tr": {
     "name": "Türkçe",
@@ -1043,7 +1109,13 @@ var messages = {
     "moreAppsLabel": "TaiOne'dan diğer uygulamalara göz atın",
     "errorNotice": "Bir sorun oluştu. Sayfayı yenileyin veya ayarları sıfırlayın.",
     "errorReset": "Sıfırla ve yenile",
-    "errorReload": "Yenile"
+    "errorReload": "Yenile",
+    "holdUnlocking": "Ayarlar için basılı tutun ({s} sn)…",
+    "todayOnlyToggle": "Yalnızca bugün göster (yarın otomatik silinir)",
+    "undoNote": "Önceki notu geri al",
+    "showLunarLabel": "Ay takvimi ve güneş dönemlerini göster",
+    "moreInfoHeading": "Paylaş, çevrimdışı kurulum ve daha fazlası",
+    "doneBtn": "Bitti, saate dön"
   },
   "ar": {
     "name": "العربية",
@@ -1130,7 +1202,13 @@ var messages = {
     "moreAppsLabel": "تصفح المزيد من تطبيقات TaiOne",
     "errorNotice": "حدث خطأ. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
     "errorReset": "إعادة ضبط وإعادة تحميل",
-    "errorReload": "إعادة تحميل"
+    "errorReload": "إعادة تحميل",
+    "holdUnlocking": "اضغط مطولاً لفتح الإعدادات ({s} ث)…",
+    "todayOnlyToggle": "إظهار اليوم فقط (يُمسح تلقائياً غداً)",
+    "undoNote": "التراجع واستعادة الملاحظة السابقة",
+    "showLunarLabel": "إظهار التقويم القمري والمواسم الشمسية",
+    "moreInfoHeading": "المشاركة، التثبيت دون اتصال والمزيد",
+    "doneBtn": "تم، العودة إلى الساعة"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1217,7 +1295,13 @@ var messages = {
     "moreAppsLabel": "TaiOne के अन्य ऐप देखें",
     "errorNotice": "कुछ गलत हो गया। पेज रीलोड करें या सेटिंग रीसेट करें।",
     "errorReset": "रीसेट और रीलोड",
-    "errorReload": "रीलोड करें"
+    "errorReload": "रीलोड करें",
+    "holdUnlocking": "सेटिंग्स खोलने के लिए दबाए रखें ({s} से)…",
+    "todayOnlyToggle": "केवल आज दिखाएं (कल अपने-आप हट जाएगा)",
+    "undoNote": "पिछला संदेश वापस लाएं",
+    "showLunarLabel": "चंद्र तिथि और सौर अवधि दिखाएं",
+    "moreInfoHeading": "शेयर, ऑफ़लाइन इंस्टॉल और अधिक",
+    "doneBtn": "पूर्ण, घड़ी पर लौटें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1304,7 +1388,13 @@ var messages = {
     "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন",
     "errorNotice": "সমস্যা হয়েছে। পেজ রিলোড করুন বা সেটিং রিসেট করুন।",
     "errorReset": "রিসেট ও রিলোড",
-    "errorReload": "রিলোড"
+    "errorReload": "রিলোড",
+    "holdUnlocking": "সেটিংস খুলতে চেপে ধরে রাখুন ({s} সে)…",
+    "todayOnlyToggle": "শুধু আজ দেখান (আগামীকাল স্বয়ংক্রিয়ভাবে মুছবে)",
+    "undoNote": "আগের বার্তা ফিরিয়ে আনুন",
+    "showLunarLabel": "চান্দ্র তারিখ ও সৌর ঋতু দেখান",
+    "moreInfoHeading": "শেয়ার, অফলাইন ইনস্টল ও আরও তথ্য",
+    "doneBtn": "সম্পন্ন, ঘড়িতে ফিরুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1391,7 +1481,13 @@ var messages = {
     "moreAppsLabel": "Lihat aplikasi lain dari TaiOne",
     "errorNotice": "Terjadi gangguan. Muat ulang atau atur ulang preferensi.",
     "errorReset": "Atur ulang & muat ulang",
-    "errorReload": "Muat ulang"
+    "errorReload": "Muat ulang",
+    "holdUnlocking": "Tahan untuk membuka pengaturan ({s} dtk)…",
+    "todayOnlyToggle": "Tampilkan hari ini saja (otomatis terhapus besok)",
+    "undoNote": "Kembalikan catatan sebelumnya",
+    "showLunarLabel": "Tampilkan tanggal lunar & istilah surya",
+    "moreInfoHeading": "Bagikan, pasang offline & lainnya",
+    "doneBtn": "Selesai, kembali ke jam"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1478,7 +1574,13 @@ var messages = {
     "moreAppsLabel": "Xem thêm ứng dụng của TaiOne",
     "errorNotice": "Đã xảy ra lỗi. Vui lòng tải lại hoặc đặt lại tùy chọn.",
     "errorReset": "Đặt lại & tải lại",
-    "errorReload": "Tải lại"
+    "errorReload": "Tải lại",
+    "holdUnlocking": "Giữ để mở cài đặt ({s} giây)…",
+    "todayOnlyToggle": "Chỉ hiển thị hôm nay (tự xóa vào ngày mai)",
+    "undoNote": "Khôi phục lời nhắn trước",
+    "showLunarLabel": "Hiển thị âm lịch và tiết khí",
+    "moreInfoHeading": "Chia sẻ, cài đặt ngoại tuyến & thêm",
+    "doneBtn": "Xong, quay lại đồng hồ"
   },
   "th": {
     "name": "ไทย",
@@ -1565,7 +1667,13 @@ var messages = {
     "moreAppsLabel": "ดูแอปเพิ่มเติมจาก TaiOne",
     "errorNotice": "เกิดข้อผิดพลาด โปรดโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่า",
     "errorReset": "รีเซ็ตและโหลดใหม่",
-    "errorReload": "โหลดใหม่"
+    "errorReload": "โหลดใหม่",
+    "holdUnlocking": "กดค้างไว้เพื่อเปิดการตั้งค่า ({s} วิ)…",
+    "todayOnlyToggle": "แสดงเฉพาะวันนี้ (ล้างอัตโนมัติพรุ่งนี้)",
+    "undoNote": "ย้อนกลับข้อความก่อนหน้า",
+    "showLunarLabel": "แสดงวันจันทรคติและสารทจีน",
+    "moreInfoHeading": "แชร์ ติดตั้งออฟไลน์ และข้อมูลเพิ่มเติม",
+    "doneBtn": "เสร็จสิ้น กลับไปที่นาฬิกา"
   }
 };
 

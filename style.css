@@ -113,18 +113,24 @@ header {
 }
 
 .hold-hint {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--ink-soft);
   background: var(--surface-card);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 4px 12px;
+  padding: 5px 13px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
+  transition: opacity 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 .hold-hint:not(:empty) { opacity: 1; }
+.hold-hint.holding {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
 
 /* Visually quiet dot inside a generous 48x48 hit target so elders never tap it by mistake */
 #settingsDot {
@@ -218,6 +224,14 @@ header {
   font-feature-settings: "tnum" 1;
   white-space: nowrap;
   max-width: 100%;
+}
+.time-digits.has-seconds {
+  font-size: calc(clamp(3.1rem, 17.5vmin, 11.5rem) * var(--scale));
+}
+@media (max-width: 420px) {
+  .time-digits.has-seconds {
+    font-size: calc(clamp(2.65rem, 15.5vmin, 6rem) * var(--scale));
+  }
 }
 .clock-sec {
   font-size: 0.42em;
@@ -350,7 +364,7 @@ dialog {
   max-height: 88vh;
   max-height: 88dvh;
   margin: auto;
-  padding: 0 1.25rem 1.4rem;
+  padding: 0 1.25rem 0;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -364,10 +378,25 @@ dialog:not([open]) { display: none; }
 dialog[open] {
   display: block;
   position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   z-index: 60;
 }
 dialog::backdrop { background: rgba(0, 0, 0, 0.48); }
+.dialog-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.48);
+  z-index: 55;
+}
+.dialog-backdrop[hidden] { display: none; }
 
 dialog form {
   position: sticky;
@@ -440,6 +469,23 @@ textarea { resize: vertical; line-height: 1.45; }
 .chip-btn:active { filter: brightness(0.92); }
 .chip-clear { color: var(--danger); border-color: var(--danger); background: transparent; }
 
+.undo-bar {
+  margin: -0.25rem 0 0.6rem;
+}
+.undo-bar[hidden] { display: none; }
+.undo-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .check-row {
   display: flex;
   align-items: center;
@@ -503,7 +549,23 @@ textarea { resize: vertical; line-height: 1.45; }
 
 .muted-note { color: var(--ink-soft); font-size: 0.94rem; }
 
-.share-box { margin: 0.4rem 0 0.9rem; }
+.more-details {
+  margin: 0.4rem 0 0.6rem;
+  border-top: 1px solid var(--line);
+}
+.more-details > summary {
+  min-height: 46px;
+  display: list-item;
+  padding: 12px 0;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.more-details-body {
+  padding-top: 0.25rem;
+}
+
+.share-box { margin: 0.25rem 0 0.9rem; }
 #share {
   display: inline-flex;
   align-items: center;
@@ -513,10 +575,35 @@ textarea { resize: vertical; line-height: 1.45; }
   min-height: 46px;
   padding: 0.7rem 1rem;
   border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  color: var(--ink);
   font-weight: 700;
 }
+
+.dialog-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: var(--surface);
+  margin: 0.8rem -1.25rem 0;
+  padding: 0.8rem 1.25rem 1rem;
+  border-top: 1px solid var(--line);
+}
+.primary-done-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.04rem;
+  font-weight: 700;
+}
+.primary-done-btn:active { filter: brightness(0.92); }
 #shareStatus:empty { display: none; }
 #shareStatus[data-kind="toast"] {
   display: block;

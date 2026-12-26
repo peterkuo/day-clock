@@ -5,6 +5,8 @@ var DAY_CLOCK_SCHEMA = 1;
 var DEFAULT_SETTINGS = {
   schemaVersion: DAY_CLOCK_SCHEMA,
   dailyNote: '',
+  dailyNoteDate: '',
+  dailyNoteTodayOnly: true,
   weeklyNotes: ['', '', '', '', '', '', ''],
   showDefaultTip: true,
   themeMode: 'auto',
@@ -12,13 +14,16 @@ var DEFAULT_SETTINGS = {
   nightStart: 19,
   hourFormat: 12,
   fontSize: 'large',
-  showSeconds: false
+  showSeconds: false,
+  showLunar: true
 };
 
 function cloneDefaults() {
   return {
     schemaVersion: DAY_CLOCK_SCHEMA,
     dailyNote: '',
+    dailyNoteDate: '',
+    dailyNoteTodayOnly: true,
     weeklyNotes: ['', '', '', '', '', '', ''],
     showDefaultTip: true,
     themeMode: 'auto',
@@ -26,8 +31,27 @@ function cloneDefaults() {
     nightStart: 19,
     hourFormat: 12,
     fontSize: 'large',
-    showSeconds: false
+    showSeconds: false,
+    showLunar: true
   };
+}
+
+function getLocalDateKey(date) {
+  var d = date || new Date();
+  var y = d.getFullYear();
+  var m = d.getMonth() + 1;
+  var day = d.getDate();
+  return String(y) + '-' + (m < 10 ? '0' + m : String(m)) + '-' + (day < 10 ? '0' + day : String(day));
+}
+
+function isDailyNoteExpired(settings, todayKey) {
+  return Boolean(
+    settings &&
+    settings.dailyNoteTodayOnly !== false &&
+    todayKey &&
+    settings.dailyNoteDate &&
+    settings.dailyNoteDate !== todayKey
+  );
 }
 
 function restoreSettings(raw) {
@@ -38,6 +62,10 @@ function restoreSettings(raw) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return def;
     if (data.schemaVersion !== undefined && data.schemaVersion !== DAY_CLOCK_SCHEMA) return def;
     if (typeof data.dailyNote === 'string') def.dailyNote = data.dailyNote.slice(0, 160);
+    if (typeof data.dailyNoteDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.dailyNoteDate)) {
+      def.dailyNoteDate = data.dailyNoteDate;
+    }
+    if (typeof data.dailyNoteTodayOnly === 'boolean') def.dailyNoteTodayOnly = data.dailyNoteTodayOnly;
     if (Array.isArray(data.weeklyNotes) && data.weeklyNotes.length === 7) {
       for (var i = 0; i < 7; i++) {
         if (typeof data.weeklyNotes[i] === 'string') def.weeklyNotes[i] = data.weeklyNotes[i].slice(0, 100);
@@ -60,6 +88,7 @@ function restoreSettings(raw) {
       def.fontSize = data.fontSize;
     }
     if (typeof data.showSeconds === 'boolean') def.showSeconds = data.showSeconds;
+    if (typeof data.showLunar === 'boolean') def.showLunar = data.showLunar;
     return def;
   } catch (e) {
     return cloneDefaults();
@@ -97,8 +126,8 @@ function formatClock(hour, minute, second, hourFormat) {
   return pad(h) + ':' + pad(minute);
 }
 
-function resolveReminder(settings, dayOfWeek, t) {
-  var daily = (settings.dailyNote || '').trim();
+function resolveReminder(settings, dayOfWeek, t, todayKey) {
+  var daily = isDailyNoteExpired(settings, todayKey) ? '' : (settings.dailyNote || '').trim();
   var weekly = (settings.weeklyNotes && settings.weeklyNotes[dayOfWeek] ? settings.weeklyNotes[dayOfWeek] : '').trim();
   if (daily && weekly) {
     return { visible: true, main: daily, sub: t['wd' + dayOfWeek] + '：' + weekly };
@@ -113,6 +142,8 @@ if (typeof module !== 'undefined') {
   module.exports = {
     DAY_CLOCK_SCHEMA: DAY_CLOCK_SCHEMA,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    getLocalDateKey: getLocalDateKey,
+    isDailyNoteExpired: isDailyNoteExpired,
     restoreSettings: restoreSettings,
     getTimePeriodKey: getTimePeriodKey,
     resolveTheme: resolveTheme,
@@ -147,21 +178,50 @@ if (typeof document !== 'undefined') {
   var settingsKey = 'dayClock.settings.v1' + (location.protocol === 'file:' ? location.pathname : '');
   var language = el('language');
   var dialog = el('settingsDialog');
+  var dialogBackdrop = el('dialogBackdrop');
   var errorBanner = el('errorBanner');
   var settingsDot = el('settingsDot');
   var holdRing = el('holdRing');
   var holdHint = el('holdHint');
   var shareStatus = el('shareStatus');
+  var noteUndoBar = el('noteUndoBar');
+  var undoNoteBtn = el('undoNoteBtn');
   var settings = restoreSettings(null);
   try { settings = restoreSettings(localStorage.getItem(settingsKey)); } catch (e) {}
+  if (settings.dailyNote && settings.dailyNote.trim() && !settings.dailyNoteDate) {
+    settings.dailyNoteDate = getLocalDateKey(new Date());
+    try { localStorage.setItem(settingsKey, JSON.stringify(settings)); } catch (e) {}
+  }
 
-  var choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  function readQueryParam(name) {
+    try {
+      if (typeof URLSearchParams === 'function') {
+        return new URLSearchParams(location.search).get(name);
+      }
+    } catch (e) {}
+    var search = (location && location.search) ? location.search.slice(1) : '';
+    if (!search) return null;
+    var pairs = search.split('&');
+    for (var i = 0; i < pairs.length; i++) {
+      var eq = pairs[i].indexOf('=');
+      var key = eq === -1 ? pairs[i] : pairs[i].slice(0, eq);
+      if (key === name) {
+        try { return decodeURIComponent((eq === -1 ? '' : pairs[i].slice(eq + 1)).replace(/\+/g, ' ')); }
+        catch (e) { return null; }
+      }
+    }
+    return null;
+  }
+
+  var choice = matchLanguage(readQueryParam('lang'));
   if (!choice) {
     try { choice = matchLanguage(localStorage.getItem(langKey)); } catch (e) {}
   }
 
   var shareTimer;
   var holdHintTimer;
+  var undoNoteTimer;
+  var lastNoteSnapshot = null;
   var tickTimer;
   var wakeLock = null;
   var requestingWake = false;
@@ -200,14 +260,30 @@ if (typeof document !== 'undefined') {
     };
   }
 
+  function clearUndoNote() {
+    clearTimeout(undoNoteTimer);
+    lastNoteSnapshot = null;
+    if (noteUndoBar) noteUndoBar.hidden = true;
+  }
+
+  function showUndoNote(prevText, prevDate) {
+    if (!noteUndoBar) return;
+    clearTimeout(undoNoteTimer);
+    lastNoteSnapshot = { text: prevText, date: prevDate };
+    noteUndoBar.hidden = false;
+    undoNoteTimer = setTimeout(clearUndoNote, 5000);
+  }
+
   function openDialog() {
     if (!dialog) return;
+    clearUndoNote();
     syncSettingsInputs();
     updateWakeLockStatus();
     if (typeof dialog.showModal === 'function') {
       if (!dialog.open) dialog.showModal();
     } else {
       dialog.setAttribute('open', '');
+      if (dialogBackdrop) dialogBackdrop.hidden = false;
     }
   }
 
@@ -217,8 +293,10 @@ if (typeof document !== 'undefined') {
       if (dialog.open) dialog.close();
     } else {
       dialog.removeAttribute('open');
+      if (dialogBackdrop) dialogBackdrop.hidden = true;
     }
     clearShareStatus();
+    clearUndoNote();
   }
 
   var closeBtn = el('close');
@@ -230,8 +308,19 @@ if (typeof document !== 'undefined') {
       }
     };
   }
+  var doneBtn = el('doneSettings');
+  if (doneBtn) {
+    doneBtn.onclick = closeDialog;
+  }
+  if (dialogBackdrop) {
+    dialogBackdrop.onclick = closeDialog;
+  }
   if (dialog) {
-    dialog.addEventListener('close', clearShareStatus);
+    dialog.addEventListener('close', function () {
+      clearShareStatus();
+      clearUndoNote();
+      if (dialogBackdrop) dialogBackdrop.hidden = true;
+    });
   }
 
   function saveSettings() {
@@ -252,13 +341,23 @@ if (typeof document !== 'undefined') {
     var lang = document.documentElement.lang || 'en';
     var t = messages[lang] || messages.en;
     clearTimeout(holdHintTimer);
+    holdHint.classList.remove('holding');
     holdHint.textContent = t.holdHint;
     holdHintTimer = setTimeout(function () {
       holdHint.textContent = '';
-    }, 1800);
+    }, 3000);
   }
 
-  function resetHoldVisual() {
+  function updateHoldCountdown(elapsed) {
+    var lang = document.documentElement.lang || 'en';
+    var t = messages[lang] || messages.en;
+    var remainSec = Math.max(1, Math.ceil((HOLD_MS - elapsed) / 1000));
+    var tpl = t.holdUnlocking || 'Hold to unlock ({s}s)…';
+    holdHint.classList.add('holding');
+    holdHint.textContent = tpl.replace('{s}', String(remainSec));
+  }
+
+  function resetHoldVisual(keepHint) {
     clearTimeout(holdTimer);
     holdTimer = null;
     if (holdRaf) cancelAnimationFrame(holdRaf);
@@ -266,6 +365,10 @@ if (typeof document !== 'undefined') {
     holdStart = 0;
     settingsDot.classList.remove('holding');
     holdRing.style.strokeDashoffset = '88';
+    holdHint.classList.remove('holding');
+    if (!keepHint) {
+      holdHint.textContent = '';
+    }
   }
 
   function stepHoldVisual() {
@@ -273,6 +376,7 @@ if (typeof document !== 'undefined') {
     var elapsed = Date.now() - holdStart;
     var pct = Math.min(1, elapsed / HOLD_MS);
     holdRing.style.strokeDashoffset = String(88 * (1 - pct));
+    updateHoldCountdown(elapsed);
     if (pct < 1) {
       holdRaf = requestAnimationFrame(stepHoldVisual);
     }
@@ -281,14 +385,14 @@ if (typeof document !== 'undefined') {
   function beginHold(event) {
     if (event && event.button && event.button !== 0) return;
     if (holdStart) return;
+    clearTimeout(holdHintTimer);
     holdTriggered = false;
     holdStart = Date.now();
     settingsDot.classList.add('holding');
     stepHoldVisual();
     holdTimer = setTimeout(function () {
       holdTriggered = true;
-      resetHoldVisual();
-      holdHint.textContent = '';
+      resetHoldVisual(false);
       openDialog();
     }, HOLD_MS);
   }
@@ -296,7 +400,7 @@ if (typeof document !== 'undefined') {
   function endHold(fromClick) {
     var wasHolding = holdStart > 0;
     var fired = holdTriggered;
-    resetHoldVisual();
+    resetHoldVisual(false);
     if (!fired && (wasHolding || fromClick)) {
       showCornerWhisper();
     }
@@ -306,15 +410,15 @@ if (typeof document !== 'undefined') {
   if (window.PointerEvent) {
     settingsDot.addEventListener('pointerdown', beginHold);
     settingsDot.addEventListener('pointerup', function () { endHold(false); });
-    settingsDot.addEventListener('pointercancel', resetHoldVisual);
-    settingsDot.addEventListener('pointerleave', resetHoldVisual);
+    settingsDot.addEventListener('pointercancel', function () { resetHoldVisual(false); });
+    settingsDot.addEventListener('pointerleave', function () { resetHoldVisual(false); });
   } else {
     settingsDot.addEventListener('touchstart', beginHold);
     settingsDot.addEventListener('touchend', function () { endHold(false); });
-    settingsDot.addEventListener('touchcancel', resetHoldVisual);
+    settingsDot.addEventListener('touchcancel', function () { resetHoldVisual(false); });
     settingsDot.addEventListener('mousedown', beginHold);
     settingsDot.addEventListener('mouseup', function () { endHold(false); });
-    settingsDot.addEventListener('mouseleave', resetHoldVisual);
+    settingsDot.addEventListener('mouseleave', function () { resetHoldVisual(false); });
   }
   settingsDot.onclick = function () {
     if (holdTriggered) {
@@ -432,6 +536,7 @@ if (typeof document !== 'undefined') {
   // Wire settings controls
   function syncSettingsInputs() {
     el('noteInput').value = settings.dailyNote;
+    el('todayOnlyToggle').checked = settings.dailyNoteTodayOnly !== false;
     el('defaultTipToggle').checked = settings.showDefaultTip;
     for (var d = 0; d < 7; d++) {
       el(WEEK_IDS[d]).value = settings.weeklyNotes[d] || '';
@@ -443,10 +548,20 @@ if (typeof document !== 'undefined') {
     el('hourFormat').value = String(settings.hourFormat);
     el('fontSize').value = settings.fontSize;
     el('showSeconds').checked = settings.showSeconds;
+    el('showLunar').checked = settings.showLunar !== false;
   }
 
   el('noteInput').addEventListener('input', function () {
+    clearUndoNote();
     settings.dailyNote = this.value.slice(0, 160);
+    settings.dailyNoteDate = settings.dailyNote.trim() ? getLocalDateKey(new Date()) : '';
+    saveSettings();
+  });
+  el('todayOnlyToggle').addEventListener('change', function () {
+    settings.dailyNoteTodayOnly = this.checked;
+    if (this.checked && settings.dailyNote.trim() && !settings.dailyNoteDate) {
+      settings.dailyNoteDate = getLocalDateKey(new Date());
+    }
     saveSettings();
   });
   el('defaultTipToggle').addEventListener('change', function () {
@@ -454,22 +569,42 @@ if (typeof document !== 'undefined') {
     saveSettings();
   });
 
+  function applyNoteWithUndo(nextText) {
+    var prevText = settings.dailyNote || '';
+    var prevDate = settings.dailyNoteDate || '';
+    if (prevText.trim() && prevText !== nextText) {
+      showUndoNote(prevText, prevDate);
+    } else {
+      clearUndoNote();
+    }
+    settings.dailyNote = nextText;
+    settings.dailyNoteDate = nextText.trim() ? getLocalDateKey(new Date()) : '';
+    el('noteInput').value = settings.dailyNote;
+    saveSettings();
+  }
+
   function bindPreset(btnId, textKey) {
     el(btnId).onclick = function () {
       var t = messages[document.documentElement.lang] || messages.en;
-      settings.dailyNote = t[textKey];
-      el('noteInput').value = settings.dailyNote;
-      saveSettings();
+      applyNoteWithUndo(t[textKey]);
     };
   }
   bindPreset('presetMed', 'presetMed');
   bindPreset('presetClinic', 'presetClinic');
   bindPreset('presetWarm', 'presetWarm');
   el('clearNoteBtn').onclick = function () {
-    settings.dailyNote = '';
-    el('noteInput').value = '';
-    saveSettings();
+    applyNoteWithUndo('');
   };
+  if (undoNoteBtn) {
+    undoNoteBtn.onclick = function () {
+      if (!lastNoteSnapshot) return;
+      settings.dailyNote = lastNoteSnapshot.text;
+      settings.dailyNoteDate = lastNoteSnapshot.date;
+      el('noteInput').value = settings.dailyNote;
+      clearUndoNote();
+      saveSettings();
+    };
+  }
 
   for (var w = 0; w < 7; w++) {
     (function (idx) {
@@ -503,6 +638,10 @@ if (typeof document !== 'undefined') {
   });
   el('showSeconds').addEventListener('change', function () {
     settings.showSeconds = this.checked;
+    saveSettings();
+  });
+  el('showLunar').addEventListener('change', function () {
+    settings.showLunar = this.checked;
     saveSettings();
   });
 
@@ -593,11 +732,15 @@ if (typeof document !== 'undefined') {
     var lunarRow = el('lunarRow');
     var lunarText = el('lunarText');
     var badges = el('lunarBadges');
+    while (badges.firstChild) badges.removeChild(badges.firstChild);
+    if (settings.showLunar === false) {
+      lunarRow.hidden = true;
+      return;
+    }
     var info = (typeof dayClockLunar !== 'undefined')
       ? dayClockLunar.getLunarDate(now.getFullYear(), now.getMonth() + 1, now.getDate())
       : null;
 
-    while (badges.firstChild) badges.removeChild(badges.firstChild);
     if (!info) {
       lunarRow.hidden = true;
       return;
@@ -656,6 +799,10 @@ if (typeof document !== 'undefined') {
     el('clockTime').textContent = formatClock(h, m, s, settings.hourFormat);
     var secEl = el('clockSec');
     secEl.hidden = !settings.showSeconds;
+    var digitsEl = secEl.parentNode;
+    if (digitsEl && digitsEl.classList) {
+      digitsEl.classList.toggle('has-seconds', Boolean(settings.showSeconds));
+    }
     if (settings.showSeconds) {
       secEl.textContent = ':' + (s < 10 ? '0' + s : String(s));
     }
@@ -663,7 +810,15 @@ if (typeof document !== 'undefined') {
     el('dateMain').textContent = formatGregorianDate(now, code, t);
     renderLunar(now, code, t);
 
-    var rem = resolveReminder(settings, now.getDay(), t);
+    var todayKey = getLocalDateKey(now);
+    if (isDailyNoteExpired(settings, todayKey) && settings.dailyNote) {
+      settings.dailyNote = '';
+      settings.dailyNoteDate = '';
+      try { localStorage.setItem(settingsKey, JSON.stringify(settings)); } catch (e) {}
+      if (dialog && dialog.open && el('noteInput')) el('noteInput').value = '';
+    }
+
+    var rem = resolveReminder(settings, now.getDay(), t, todayKey);
     el('reminderCard').hidden = !rem.visible;
     if (rem.visible) {
       el('reminderText').textContent = rem.main;

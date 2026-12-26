@@ -2,9 +2,12 @@
 
 // Only an explicit language URL gets its own canonical link.
 var canonical = document.querySelector('link[rel="canonical"]');
-var initialParams = new URLSearchParams(location.search);
-var fromDirectory = initialParams.get('from') === 'webApps';
-var requested = matchLanguage(initialParams.get('lang'));
+var initialParams = null;
+try {
+  if (typeof URLSearchParams === 'function') initialParams = new URLSearchParams(location.search);
+} catch (e) {}
+var fromDirectory = Boolean(initialParams && initialParams.get('from') === 'webApps');
+var requested = matchLanguage(initialParams ? initialParams.get('lang') : null);
 if (fromDirectory && location.protocol !== 'file:' && typeof history !== 'undefined' && history.replaceState) {
   var cleanUrl = new URL(location.href);
   cleanUrl.searchParams.delete('from');

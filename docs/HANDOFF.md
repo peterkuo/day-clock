@@ -40,3 +40,15 @@
 - **正式網址 / Pages**：[https://peterkuo.github.io/day-clock/](https://peterkuo.github.io/day-clock/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `a46fcb4ad238b9ea30179bf35b70e1e8684fa17b`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## v002 品質修繕（2026-12-26，依 `docs/REVIEW.md`）
+- **版本號**：`v002`（已執行 `node tools/prepare-preview.mjs` 同步重建 `offline.html`）
+- **修繕項目**：
+  1. **長按防遮擋倒數回饋**：按住 `#settingsDot` 2 秒期間，同步於左側 `#holdHint` 強調膠囊顯示倒數秒數（`2 → 1`），單擊提示延長至 3 秒，徹底消除手指遮住 34px 進度圈盲區。
+  2. **「今日叮嚀」跨日自動過期與誤覆寫 Undo**：新增 `dailyNoteDate` 與預設勾選的「僅限今日顯示（明天自動清空）」開關（`#todayOnlyToggle`），跨日自動隱藏並清除過期叮嚀；點選常用快捷叮嚀或清除覆寫現有文字時提供 5 秒「復原剛才內容」微按鈕（`#noteUndoBar` / `#undoNoteBtn`）。
+  3. **設定窗 80/20 重排與視覺焦點歸位**：將 `#share`（降為次級線框鈕）、語言、安裝說明、離線下載、版本歷史與頁尾收折進單一 `<details id="moreInfoDetails">`；對話框底部新增唯一實心強調色黏滯主按鈕「完成，回到時鐘」（`#doneSettings`）。
+  4. **舊平板與多語相容性補洞**：`dialog[open]` 補齊 `top/right/bottom/left: 0` 與無 `showModal()` 降級背景遮罩（`#dialogBackdrop`，點擊可關閉）；開啟秒數時自動微調 `.time-digits.has-seconds` 字體上限避免 320px 窄屏溢出；新增「顯示農曆與節氣」開關（`#showLunar`）；`URLSearchParams` 加上安全保護回退；全部 18 語系同步補齊 6 組新翻譯鍵。
+- **驗收結果**：
+  - `node --test tools/verify.mjs`：23/23 PASS
+  - `stability-lint.mjs day-clock`：PASS（0 error, 0 warn）
+  - `stability-smoke.mjs day-clock`：PASS（5/5 gates）

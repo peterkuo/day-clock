@@ -129,18 +129,24 @@ header {
 }
 
 .hold-hint {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--ink-soft);
   background: var(--surface-card);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 4px 12px;
+  padding: 5px 13px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
+  transition: opacity 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 .hold-hint:not(:empty) { opacity: 1; }
+.hold-hint.holding {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
 
 /* Visually quiet dot inside a generous 48x48 hit target so elders never tap it by mistake */
 #settingsDot {
@@ -234,6 +240,14 @@ header {
   font-feature-settings: "tnum" 1;
   white-space: nowrap;
   max-width: 100%;
+}
+.time-digits.has-seconds {
+  font-size: calc(clamp(3.1rem, 17.5vmin, 11.5rem) * var(--scale));
+}
+@media (max-width: 420px) {
+  .time-digits.has-seconds {
+    font-size: calc(clamp(2.65rem, 15.5vmin, 6rem) * var(--scale));
+  }
 }
 .clock-sec {
   font-size: 0.42em;
@@ -366,7 +380,7 @@ dialog {
   max-height: 88vh;
   max-height: 88dvh;
   margin: auto;
-  padding: 0 1.25rem 1.4rem;
+  padding: 0 1.25rem 0;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -380,10 +394,25 @@ dialog:not([open]) { display: none; }
 dialog[open] {
   display: block;
   position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   z-index: 60;
 }
 dialog::backdrop { background: rgba(0, 0, 0, 0.48); }
+.dialog-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.48);
+  z-index: 55;
+}
+.dialog-backdrop[hidden] { display: none; }
 
 dialog form {
   position: sticky;
@@ -456,6 +485,23 @@ textarea { resize: vertical; line-height: 1.45; }
 .chip-btn:active { filter: brightness(0.92); }
 .chip-clear { color: var(--danger); border-color: var(--danger); background: transparent; }
 
+.undo-bar {
+  margin: -0.25rem 0 0.6rem;
+}
+.undo-bar[hidden] { display: none; }
+.undo-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .check-row {
   display: flex;
   align-items: center;
@@ -519,7 +565,23 @@ textarea { resize: vertical; line-height: 1.45; }
 
 .muted-note { color: var(--ink-soft); font-size: 0.94rem; }
 
-.share-box { margin: 0.4rem 0 0.9rem; }
+.more-details {
+  margin: 0.4rem 0 0.6rem;
+  border-top: 1px solid var(--line);
+}
+.more-details > summary {
+  min-height: 46px;
+  display: list-item;
+  padding: 12px 0;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.more-details-body {
+  padding-top: 0.25rem;
+}
+
+.share-box { margin: 0.25rem 0 0.9rem; }
 #share {
   display: inline-flex;
   align-items: center;
@@ -529,10 +591,35 @@ textarea { resize: vertical; line-height: 1.45; }
   min-height: 46px;
   padding: 0.7rem 1rem;
   border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  color: var(--ink);
   font-weight: 700;
 }
+
+.dialog-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: var(--surface);
+  margin: 0.8rem -1.25rem 0;
+  padding: 0.8rem 1.25rem 1rem;
+  border-top: 1px solid var(--line);
+}
+.primary-done-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.04rem;
+  font-weight: 700;
+}
+.primary-done-btn:active { filter: brightness(0.92); }
 #shareStatus:empty { display: none; }
 #shareStatus[data-kind="toast"] {
   display: block;
@@ -708,6 +795,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88rem; }
         <button id="presetWarm" type="button" class="chip-btn" data-text="presetWarm">Wear warm layer</button>
         <button id="clearNoteBtn" type="button" class="chip-btn chip-clear" data-text="clearNote">Clear</button>
       </div>
+      <div id="noteUndoBar" class="undo-bar" role="status" aria-live="polite" hidden>
+        <button id="undoNoteBtn" type="button" class="undo-btn" data-text="undoNote">Undo previous note</button>
+      </div>
+      <label class="check-row">
+        <input id="todayOnlyToggle" type="checkbox" checked>
+        <span data-text="todayOnlyToggle">Show today only (auto-clear tomorrow)</span>
+      </label>
       <label class="check-row">
         <input id="defaultTipToggle" type="checkbox">
         <span data-text="defaultTipToggle">Show gentle reminder when no note is set</span>
@@ -774,6 +868,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88rem; }
         <input id="showSeconds" type="checkbox">
         <span data-text="showSecondsLabel">Show seconds</span>
       </label>
+      <label class="check-row">
+        <input id="showLunar" type="checkbox" checked>
+        <span data-text="showLunarLabel">Show lunar date &amp; solar terms</span>
+      </label>
     </section>
 
     <section class="settings-section" aria-labelledby="secWake">
@@ -781,27 +879,30 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88rem; }
       <p id="wakeLockInfo" class="muted-note"></p>
     </section>
 
-    <div class="share-box">
-      <button id="share" type="button">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-          <path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/>
-        </svg>
-        <span data-text="share">Share this app</span>
-      </button>
-      <span id="shareStatus" role="status" aria-live="polite"></span>
-    </div>
+    <details id="moreInfoDetails" class="more-details">
+      <summary data-text="moreInfoHeading">Share, offline install &amp; more</summary>
+      <div class="more-details-body">
+        <div class="share-box">
+          <button id="share" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/>
+            </svg>
+            <span data-text="share">Share this app</span>
+          </button>
+          <span id="shareStatus" role="status" aria-live="polite"></span>
+        </div>
 
-    <label class="setting-row"><span data-text="language">Language</span>
-      <select id="language" aria-label="Language"></select>
-    </label>
-    <p data-text="usage"></p>
+        <label class="setting-row"><span data-text="language">Language</span>
+          <select id="language" aria-label="Language"></select>
+        </label>
+        <p data-text="usage"></p>
 
     <p data-text="fixedVersion"></p>
 
-    <footer>
-      <p data-text="author"></p>
-      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+        <footer>
+          <p data-text="author"></p>
+          <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
 Copyright (c) 2026 TaiOne
 
@@ -822,9 +923,17 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-    </footer>
+          <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        </footer>
+      </div>
+    </details>
+
+    <div class="dialog-footer">
+      <button id="doneSettings" type="button" class="primary-done-btn" data-text="doneBtn">Done, back to clock</button>
+    </div>
   </dialog>
+
+  <div id="dialogBackdrop" class="dialog-backdrop" hidden aria-hidden="true"></div>
 
   <aside id="errorBanner" class="error-banner" role="alert" hidden>
     <p data-text="errorNotice">Something went wrong.</p>
@@ -834,7 +943,7 @@ SOFTWARE.</pre></details>
     </div>
   </aside>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -925,7 +1034,13 @@ var messages = {
     "moreAppsLabel": "Browse more apps by TaiOne",
     "errorNotice": "Something went wrong. You can reload or reset settings.",
     "errorReset": "Reset & reload",
-    "errorReload": "Reload"
+    "errorReload": "Reload",
+    "holdUnlocking": "Hold to unlock ({s}s)…",
+    "todayOnlyToggle": "Show today only (auto-clear tomorrow)",
+    "undoNote": "Undo previous note",
+    "showLunarLabel": "Show lunar date & solar terms",
+    "moreInfoHeading": "Share, offline install & more",
+    "doneBtn": "Done, back to clock"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1012,7 +1127,13 @@ var messages = {
     "moreAppsLabel": "瀏覽更多 TaiOne 的小工具",
     "errorNotice": "畫面發生異常，請重新載入或重設偏好。",
     "errorReset": "重設並重載",
-    "errorReload": "重新載入"
+    "errorReload": "重新載入",
+    "holdUnlocking": "按住解鎖設定（{s} 秒）…",
+    "todayOnlyToggle": "僅限今日顯示（明天自動清空）",
+    "undoNote": "復原剛才內容",
+    "showLunarLabel": "顯示農曆與節氣",
+    "moreInfoHeading": "分享、離線安裝與更多資訊",
+    "doneBtn": "完成，回到時鐘"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1099,7 +1220,13 @@ var messages = {
     "moreAppsLabel": "浏览更多 TaiOne 的小工具",
     "errorNotice": "页面发生异常，请刷新或重置偏好设置。",
     "errorReset": "重置并刷新",
-    "errorReload": "刷新"
+    "errorReload": "刷新",
+    "holdUnlocking": "按住解锁设置（{s} 秒）…",
+    "todayOnlyToggle": "仅限今日显示（明天自动清空）",
+    "undoNote": "撤销刚才内容",
+    "showLunarLabel": "显示农历与节气",
+    "moreInfoHeading": "分享、离线安装与更多信息",
+    "doneBtn": "完成，回到时钟"
   },
   "ja": {
     "name": "日本語",
@@ -1186,7 +1313,13 @@ var messages = {
     "moreAppsLabel": "TaiOne の他のアプリを見る",
     "errorNotice": "エラーが発生しました。再読み込みまたは設定を初期化してください。",
     "errorReset": "初期化して再読込",
-    "errorReload": "再読み込み"
+    "errorReload": "再読み込み",
+    "holdUnlocking": "長押しで設定を開く（残り {s} 秒）…",
+    "todayOnlyToggle": "今日だけ表示（明日は自動消去）",
+    "undoNote": "前のメモに戻す",
+    "showLunarLabel": "旧暦と二十四節気を表示",
+    "moreInfoHeading": "共有・オフライン保存・詳細",
+    "doneBtn": "完了して時計に戻る"
   },
   "ko": {
     "name": "한국어",
@@ -1273,7 +1406,13 @@ var messages = {
     "moreAppsLabel": "TaiOne의 다른 앱 둘러보기",
     "errorNotice": "문제가 발생했습니다. 새로고침하거나 설정을 초기화해 주세요.",
     "errorReset": "초기화 및 새로고침",
-    "errorReload": "새로고침"
+    "errorReload": "새로고침",
+    "holdUnlocking": "길게 눌러 설정 열기 ({s}초)…",
+    "todayOnlyToggle": "오늘만 표시 (내일 자동 삭제)",
+    "undoNote": "이전 메모 되돌리기",
+    "showLunarLabel": "음력 및 절기 표시",
+    "moreInfoHeading": "공유, 오프라인 설치 및 더보기",
+    "doneBtn": "완료, 시계로 돌아가기"
   },
   "es": {
     "name": "Español",
@@ -1360,7 +1499,13 @@ var messages = {
     "moreAppsLabel": "Ver más apps de TaiOne",
     "errorNotice": "Algo salió mal. Puedes recargar o restablecer los ajustes.",
     "errorReset": "Restablecer y recargar",
-    "errorReload": "Recargar"
+    "errorReload": "Recargar",
+    "holdUnlocking": "Mantén pulsado para abrir ({s} s)…",
+    "todayOnlyToggle": "Mostrar solo hoy (se borra mañana)",
+    "undoNote": "Deshacer nota anterior",
+    "showLunarLabel": "Mostrar fecha lunar y términos solares",
+    "moreInfoHeading": "Compartir, instalación sin conexión y más",
+    "doneBtn": "Listo, volver al reloj"
   },
   "pt": {
     "name": "Português",
@@ -1447,7 +1592,13 @@ var messages = {
     "moreAppsLabel": "Ver mais apps de TaiOne",
     "errorNotice": "Algo deu errado. Recarregue ou redefina as preferências.",
     "errorReset": "Redefinir e recarregar",
-    "errorReload": "Recarregar"
+    "errorReload": "Recarregar",
+    "holdUnlocking": "Mantenha pressionado para abrir ({s}s)…",
+    "todayOnlyToggle": "Mostrar só hoje (limpar amanhã)",
+    "undoNote": "Desfazer nota anterior",
+    "showLunarLabel": "Mostrar data lunar e termos solares",
+    "moreInfoHeading": "Compartilhar, instalar offline e mais",
+    "doneBtn": "Concluído, voltar ao relógio"
   },
   "fr": {
     "name": "Français",
@@ -1534,7 +1685,13 @@ var messages = {
     "moreAppsLabel": "Découvrir plus d'apps de TaiOne",
     "errorNotice": "Une erreur est survenue. Rechargez ou réinitialisez les réglages.",
     "errorReset": "Réinitialiser et recharger",
-    "errorReload": "Recharger"
+    "errorReload": "Recharger",
+    "holdUnlocking": "Maintenez appuyé pour ouvrir ({s} s)…",
+    "todayOnlyToggle": "Afficher aujourd’hui seulement (effacé demain)",
+    "undoNote": "Rétablir la note précédente",
+    "showLunarLabel": "Afficher la date lunaire et les termes solaires",
+    "moreInfoHeading": "Partager, installation hors ligne et plus",
+    "doneBtn": "Terminé, retour à l’horloge"
   },
   "de": {
     "name": "Deutsch",
@@ -1621,7 +1778,13 @@ var messages = {
     "moreAppsLabel": "Weitere Apps von TaiOne ansehen",
     "errorNotice": "Etwas ist schiefgelaufen. Bitte neu laden oder zurücksetzen.",
     "errorReset": "Zurücksetzen & neu laden",
-    "errorReload": "Neu laden"
+    "errorReload": "Neu laden",
+    "holdUnlocking": "Zum Öffnen gedrückt halten ({s} s)…",
+    "todayOnlyToggle": "Nur heute anzeigen (morgen automatisch löschen)",
+    "undoNote": "Vorherige Notiz wiederherstellen",
+    "showLunarLabel": "Monddatum und Sonnenbegriffe anzeigen",
+    "moreInfoHeading": "Teilen, Offline-Installation & mehr",
+    "doneBtn": "Fertig, zurück zur Uhr"
   },
   "it": {
     "name": "Italiano",
@@ -1708,7 +1871,13 @@ var messages = {
     "moreAppsLabel": "Scopri altre app di TaiOne",
     "errorNotice": "Si è verificato un errore. Ricarica o ripristina le impostazioni.",
     "errorReset": "Ripristina e ricarica",
-    "errorReload": "Ricarica"
+    "errorReload": "Ricarica",
+    "holdUnlocking": "Tieni premuto per aprire ({s} s)…",
+    "todayOnlyToggle": "Mostra solo oggi (si cancella domani)",
+    "undoNote": "Ripristina nota precedente",
+    "showLunarLabel": "Mostra data lunare e termini solari",
+    "moreInfoHeading": "Condividi, installazione offline e altro",
+    "doneBtn": "Fatto, torna all’orologio"
   },
   "ru": {
     "name": "Русский",
@@ -1795,7 +1964,13 @@ var messages = {
     "moreAppsLabel": "Смотреть другие приложения TaiOne",
     "errorNotice": "Произошла ошибка. Обновите страницу или сбросьте настройки.",
     "errorReset": "Сбросить и обновить",
-    "errorReload": "Обновить"
+    "errorReload": "Обновить",
+    "holdUnlocking": "Удерживайте для открытия ({s} с)…",
+    "todayOnlyToggle": "Показать только сегодня (очистится завтра)",
+    "undoNote": "Вернуть прежнюю заметку",
+    "showLunarLabel": "Показывать лунный календарь и сезоны",
+    "moreInfoHeading": "Поделиться, офлайн-установка и ещё",
+    "doneBtn": "Готово, вернуться к часам"
   },
   "tr": {
     "name": "Türkçe",
@@ -1882,7 +2057,13 @@ var messages = {
     "moreAppsLabel": "TaiOne'dan diğer uygulamalara göz atın",
     "errorNotice": "Bir sorun oluştu. Sayfayı yenileyin veya ayarları sıfırlayın.",
     "errorReset": "Sıfırla ve yenile",
-    "errorReload": "Yenile"
+    "errorReload": "Yenile",
+    "holdUnlocking": "Ayarlar için basılı tutun ({s} sn)…",
+    "todayOnlyToggle": "Yalnızca bugün göster (yarın otomatik silinir)",
+    "undoNote": "Önceki notu geri al",
+    "showLunarLabel": "Ay takvimi ve güneş dönemlerini göster",
+    "moreInfoHeading": "Paylaş, çevrimdışı kurulum ve daha fazlası",
+    "doneBtn": "Bitti, saate dön"
   },
   "ar": {
     "name": "العربية",
@@ -1969,7 +2150,13 @@ var messages = {
     "moreAppsLabel": "تصفح المزيد من تطبيقات TaiOne",
     "errorNotice": "حدث خطأ. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
     "errorReset": "إعادة ضبط وإعادة تحميل",
-    "errorReload": "إعادة تحميل"
+    "errorReload": "إعادة تحميل",
+    "holdUnlocking": "اضغط مطولاً لفتح الإعدادات ({s} ث)…",
+    "todayOnlyToggle": "إظهار اليوم فقط (يُمسح تلقائياً غداً)",
+    "undoNote": "التراجع واستعادة الملاحظة السابقة",
+    "showLunarLabel": "إظهار التقويم القمري والمواسم الشمسية",
+    "moreInfoHeading": "المشاركة، التثبيت دون اتصال والمزيد",
+    "doneBtn": "تم، العودة إلى الساعة"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2056,7 +2243,13 @@ var messages = {
     "moreAppsLabel": "TaiOne के अन्य ऐप देखें",
     "errorNotice": "कुछ गलत हो गया। पेज रीलोड करें या सेटिंग रीसेट करें।",
     "errorReset": "रीसेट और रीलोड",
-    "errorReload": "रीलोड करें"
+    "errorReload": "रीलोड करें",
+    "holdUnlocking": "सेटिंग्स खोलने के लिए दबाए रखें ({s} से)…",
+    "todayOnlyToggle": "केवल आज दिखाएं (कल अपने-आप हट जाएगा)",
+    "undoNote": "पिछला संदेश वापस लाएं",
+    "showLunarLabel": "चंद्र तिथि और सौर अवधि दिखाएं",
+    "moreInfoHeading": "शेयर, ऑफ़लाइन इंस्टॉल और अधिक",
+    "doneBtn": "पूर्ण, घड़ी पर लौटें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2143,7 +2336,13 @@ var messages = {
     "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন",
     "errorNotice": "সমস্যা হয়েছে। পেজ রিলোড করুন বা সেটিং রিসেট করুন।",
     "errorReset": "রিসেট ও রিলোড",
-    "errorReload": "রিলোড"
+    "errorReload": "রিলোড",
+    "holdUnlocking": "সেটিংস খুলতে চেপে ধরে রাখুন ({s} সে)…",
+    "todayOnlyToggle": "শুধু আজ দেখান (আগামীকাল স্বয়ংক্রিয়ভাবে মুছবে)",
+    "undoNote": "আগের বার্তা ফিরিয়ে আনুন",
+    "showLunarLabel": "চান্দ্র তারিখ ও সৌর ঋতু দেখান",
+    "moreInfoHeading": "শেয়ার, অফলাইন ইনস্টল ও আরও তথ্য",
+    "doneBtn": "সম্পন্ন, ঘড়িতে ফিরুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2230,7 +2429,13 @@ var messages = {
     "moreAppsLabel": "Lihat aplikasi lain dari TaiOne",
     "errorNotice": "Terjadi gangguan. Muat ulang atau atur ulang preferensi.",
     "errorReset": "Atur ulang & muat ulang",
-    "errorReload": "Muat ulang"
+    "errorReload": "Muat ulang",
+    "holdUnlocking": "Tahan untuk membuka pengaturan ({s} dtk)…",
+    "todayOnlyToggle": "Tampilkan hari ini saja (otomatis terhapus besok)",
+    "undoNote": "Kembalikan catatan sebelumnya",
+    "showLunarLabel": "Tampilkan tanggal lunar & istilah surya",
+    "moreInfoHeading": "Bagikan, pasang offline & lainnya",
+    "doneBtn": "Selesai, kembali ke jam"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2317,7 +2522,13 @@ var messages = {
     "moreAppsLabel": "Xem thêm ứng dụng của TaiOne",
     "errorNotice": "Đã xảy ra lỗi. Vui lòng tải lại hoặc đặt lại tùy chọn.",
     "errorReset": "Đặt lại & tải lại",
-    "errorReload": "Tải lại"
+    "errorReload": "Tải lại",
+    "holdUnlocking": "Giữ để mở cài đặt ({s} giây)…",
+    "todayOnlyToggle": "Chỉ hiển thị hôm nay (tự xóa vào ngày mai)",
+    "undoNote": "Khôi phục lời nhắn trước",
+    "showLunarLabel": "Hiển thị âm lịch và tiết khí",
+    "moreInfoHeading": "Chia sẻ, cài đặt ngoại tuyến & thêm",
+    "doneBtn": "Xong, quay lại đồng hồ"
   },
   "th": {
     "name": "ไทย",
@@ -2404,7 +2615,13 @@ var messages = {
     "moreAppsLabel": "ดูแอปเพิ่มเติมจาก TaiOne",
     "errorNotice": "เกิดข้อผิดพลาด โปรดโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่า",
     "errorReset": "รีเซ็ตและโหลดใหม่",
-    "errorReload": "โหลดใหม่"
+    "errorReload": "โหลดใหม่",
+    "holdUnlocking": "กดค้างไว้เพื่อเปิดการตั้งค่า ({s} วิ)…",
+    "todayOnlyToggle": "แสดงเฉพาะวันนี้ (ล้างอัตโนมัติพรุ่งนี้)",
+    "undoNote": "ย้อนกลับข้อความก่อนหน้า",
+    "showLunarLabel": "แสดงวันจันทรคติและสารทจีน",
+    "moreInfoHeading": "แชร์ ติดตั้งออฟไลน์ และข้อมูลเพิ่มเติม",
+    "doneBtn": "เสร็จสิ้น กลับไปที่นาฬิกา"
   }
 };
 
@@ -2627,6 +2844,8 @@ var DAY_CLOCK_SCHEMA = 1;
 var DEFAULT_SETTINGS = {
   schemaVersion: DAY_CLOCK_SCHEMA,
   dailyNote: '',
+  dailyNoteDate: '',
+  dailyNoteTodayOnly: true,
   weeklyNotes: ['', '', '', '', '', '', ''],
   showDefaultTip: true,
   themeMode: 'auto',
@@ -2634,13 +2853,16 @@ var DEFAULT_SETTINGS = {
   nightStart: 19,
   hourFormat: 12,
   fontSize: 'large',
-  showSeconds: false
+  showSeconds: false,
+  showLunar: true
 };
 
 function cloneDefaults() {
   return {
     schemaVersion: DAY_CLOCK_SCHEMA,
     dailyNote: '',
+    dailyNoteDate: '',
+    dailyNoteTodayOnly: true,
     weeklyNotes: ['', '', '', '', '', '', ''],
     showDefaultTip: true,
     themeMode: 'auto',
@@ -2648,8 +2870,27 @@ function cloneDefaults() {
     nightStart: 19,
     hourFormat: 12,
     fontSize: 'large',
-    showSeconds: false
+    showSeconds: false,
+    showLunar: true
   };
+}
+
+function getLocalDateKey(date) {
+  var d = date || new Date();
+  var y = d.getFullYear();
+  var m = d.getMonth() + 1;
+  var day = d.getDate();
+  return String(y) + '-' + (m < 10 ? '0' + m : String(m)) + '-' + (day < 10 ? '0' + day : String(day));
+}
+
+function isDailyNoteExpired(settings, todayKey) {
+  return Boolean(
+    settings &&
+    settings.dailyNoteTodayOnly !== false &&
+    todayKey &&
+    settings.dailyNoteDate &&
+    settings.dailyNoteDate !== todayKey
+  );
 }
 
 function restoreSettings(raw) {
@@ -2660,6 +2901,10 @@ function restoreSettings(raw) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return def;
     if (data.schemaVersion !== undefined && data.schemaVersion !== DAY_CLOCK_SCHEMA) return def;
     if (typeof data.dailyNote === 'string') def.dailyNote = data.dailyNote.slice(0, 160);
+    if (typeof data.dailyNoteDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.dailyNoteDate)) {
+      def.dailyNoteDate = data.dailyNoteDate;
+    }
+    if (typeof data.dailyNoteTodayOnly === 'boolean') def.dailyNoteTodayOnly = data.dailyNoteTodayOnly;
     if (Array.isArray(data.weeklyNotes) && data.weeklyNotes.length === 7) {
       for (var i = 0; i < 7; i++) {
         if (typeof data.weeklyNotes[i] === 'string') def.weeklyNotes[i] = data.weeklyNotes[i].slice(0, 100);
@@ -2682,6 +2927,7 @@ function restoreSettings(raw) {
       def.fontSize = data.fontSize;
     }
     if (typeof data.showSeconds === 'boolean') def.showSeconds = data.showSeconds;
+    if (typeof data.showLunar === 'boolean') def.showLunar = data.showLunar;
     return def;
   } catch (e) {
     return cloneDefaults();
@@ -2719,8 +2965,8 @@ function formatClock(hour, minute, second, hourFormat) {
   return pad(h) + ':' + pad(minute);
 }
 
-function resolveReminder(settings, dayOfWeek, t) {
-  var daily = (settings.dailyNote || '').trim();
+function resolveReminder(settings, dayOfWeek, t, todayKey) {
+  var daily = isDailyNoteExpired(settings, todayKey) ? '' : (settings.dailyNote || '').trim();
   var weekly = (settings.weeklyNotes && settings.weeklyNotes[dayOfWeek] ? settings.weeklyNotes[dayOfWeek] : '').trim();
   if (daily && weekly) {
     return { visible: true, main: daily, sub: t['wd' + dayOfWeek] + '：' + weekly };
@@ -2735,6 +2981,8 @@ if (typeof module !== 'undefined') {
   module.exports = {
     DAY_CLOCK_SCHEMA: DAY_CLOCK_SCHEMA,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    getLocalDateKey: getLocalDateKey,
+    isDailyNoteExpired: isDailyNoteExpired,
     restoreSettings: restoreSettings,
     getTimePeriodKey: getTimePeriodKey,
     resolveTheme: resolveTheme,
@@ -2769,21 +3017,50 @@ if (typeof document !== 'undefined') {
   var settingsKey = 'dayClock.settings.v1' + (location.protocol === 'file:' ? location.pathname : '');
   var language = el('language');
   var dialog = el('settingsDialog');
+  var dialogBackdrop = el('dialogBackdrop');
   var errorBanner = el('errorBanner');
   var settingsDot = el('settingsDot');
   var holdRing = el('holdRing');
   var holdHint = el('holdHint');
   var shareStatus = el('shareStatus');
+  var noteUndoBar = el('noteUndoBar');
+  var undoNoteBtn = el('undoNoteBtn');
   var settings = restoreSettings(null);
   try { settings = restoreSettings(localStorage.getItem(settingsKey)); } catch (e) {}
+  if (settings.dailyNote && settings.dailyNote.trim() && !settings.dailyNoteDate) {
+    settings.dailyNoteDate = getLocalDateKey(new Date());
+    try { localStorage.setItem(settingsKey, JSON.stringify(settings)); } catch (e) {}
+  }
 
-  var choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  function readQueryParam(name) {
+    try {
+      if (typeof URLSearchParams === 'function') {
+        return new URLSearchParams(location.search).get(name);
+      }
+    } catch (e) {}
+    var search = (location && location.search) ? location.search.slice(1) : '';
+    if (!search) return null;
+    var pairs = search.split('&');
+    for (var i = 0; i < pairs.length; i++) {
+      var eq = pairs[i].indexOf('=');
+      var key = eq === -1 ? pairs[i] : pairs[i].slice(0, eq);
+      if (key === name) {
+        try { return decodeURIComponent((eq === -1 ? '' : pairs[i].slice(eq + 1)).replace(/\+/g, ' ')); }
+        catch (e) { return null; }
+      }
+    }
+    return null;
+  }
+
+  var choice = matchLanguage(readQueryParam('lang'));
   if (!choice) {
     try { choice = matchLanguage(localStorage.getItem(langKey)); } catch (e) {}
   }
 
   var shareTimer;
   var holdHintTimer;
+  var undoNoteTimer;
+  var lastNoteSnapshot = null;
   var tickTimer;
   var wakeLock = null;
   var requestingWake = false;
@@ -2822,14 +3099,30 @@ if (typeof document !== 'undefined') {
     };
   }
 
+  function clearUndoNote() {
+    clearTimeout(undoNoteTimer);
+    lastNoteSnapshot = null;
+    if (noteUndoBar) noteUndoBar.hidden = true;
+  }
+
+  function showUndoNote(prevText, prevDate) {
+    if (!noteUndoBar) return;
+    clearTimeout(undoNoteTimer);
+    lastNoteSnapshot = { text: prevText, date: prevDate };
+    noteUndoBar.hidden = false;
+    undoNoteTimer = setTimeout(clearUndoNote, 5000);
+  }
+
   function openDialog() {
     if (!dialog) return;
+    clearUndoNote();
     syncSettingsInputs();
     updateWakeLockStatus();
     if (typeof dialog.showModal === 'function') {
       if (!dialog.open) dialog.showModal();
     } else {
       dialog.setAttribute('open', '');
+      if (dialogBackdrop) dialogBackdrop.hidden = false;
     }
   }
 
@@ -2839,8 +3132,10 @@ if (typeof document !== 'undefined') {
       if (dialog.open) dialog.close();
     } else {
       dialog.removeAttribute('open');
+      if (dialogBackdrop) dialogBackdrop.hidden = true;
     }
     clearShareStatus();
+    clearUndoNote();
   }
 
   var closeBtn = el('close');
@@ -2852,8 +3147,19 @@ if (typeof document !== 'undefined') {
       }
     };
   }
+  var doneBtn = el('doneSettings');
+  if (doneBtn) {
+    doneBtn.onclick = closeDialog;
+  }
+  if (dialogBackdrop) {
+    dialogBackdrop.onclick = closeDialog;
+  }
   if (dialog) {
-    dialog.addEventListener('close', clearShareStatus);
+    dialog.addEventListener('close', function () {
+      clearShareStatus();
+      clearUndoNote();
+      if (dialogBackdrop) dialogBackdrop.hidden = true;
+    });
   }
 
   function saveSettings() {
@@ -2874,13 +3180,23 @@ if (typeof document !== 'undefined') {
     var lang = document.documentElement.lang || 'en';
     var t = messages[lang] || messages.en;
     clearTimeout(holdHintTimer);
+    holdHint.classList.remove('holding');
     holdHint.textContent = t.holdHint;
     holdHintTimer = setTimeout(function () {
       holdHint.textContent = '';
-    }, 1800);
+    }, 3000);
   }
 
-  function resetHoldVisual() {
+  function updateHoldCountdown(elapsed) {
+    var lang = document.documentElement.lang || 'en';
+    var t = messages[lang] || messages.en;
+    var remainSec = Math.max(1, Math.ceil((HOLD_MS - elapsed) / 1000));
+    var tpl = t.holdUnlocking || 'Hold to unlock ({s}s)…';
+    holdHint.classList.add('holding');
+    holdHint.textContent = tpl.replace('{s}', String(remainSec));
+  }
+
+  function resetHoldVisual(keepHint) {
     clearTimeout(holdTimer);
     holdTimer = null;
     if (holdRaf) cancelAnimationFrame(holdRaf);
@@ -2888,6 +3204,10 @@ if (typeof document !== 'undefined') {
     holdStart = 0;
     settingsDot.classList.remove('holding');
     holdRing.style.strokeDashoffset = '88';
+    holdHint.classList.remove('holding');
+    if (!keepHint) {
+      holdHint.textContent = '';
+    }
   }
 
   function stepHoldVisual() {
@@ -2895,6 +3215,7 @@ if (typeof document !== 'undefined') {
     var elapsed = Date.now() - holdStart;
     var pct = Math.min(1, elapsed / HOLD_MS);
     holdRing.style.strokeDashoffset = String(88 * (1 - pct));
+    updateHoldCountdown(elapsed);
     if (pct < 1) {
       holdRaf = requestAnimationFrame(stepHoldVisual);
     }
@@ -2903,14 +3224,14 @@ if (typeof document !== 'undefined') {
   function beginHold(event) {
     if (event && event.button && event.button !== 0) return;
     if (holdStart) return;
+    clearTimeout(holdHintTimer);
     holdTriggered = false;
     holdStart = Date.now();
     settingsDot.classList.add('holding');
     stepHoldVisual();
     holdTimer = setTimeout(function () {
       holdTriggered = true;
-      resetHoldVisual();
-      holdHint.textContent = '';
+      resetHoldVisual(false);
       openDialog();
     }, HOLD_MS);
   }
@@ -2918,7 +3239,7 @@ if (typeof document !== 'undefined') {
   function endHold(fromClick) {
     var wasHolding = holdStart > 0;
     var fired = holdTriggered;
-    resetHoldVisual();
+    resetHoldVisual(false);
     if (!fired && (wasHolding || fromClick)) {
       showCornerWhisper();
     }
@@ -2928,15 +3249,15 @@ if (typeof document !== 'undefined') {
   if (window.PointerEvent) {
     settingsDot.addEventListener('pointerdown', beginHold);
     settingsDot.addEventListener('pointerup', function () { endHold(false); });
-    settingsDot.addEventListener('pointercancel', resetHoldVisual);
-    settingsDot.addEventListener('pointerleave', resetHoldVisual);
+    settingsDot.addEventListener('pointercancel', function () { resetHoldVisual(false); });
+    settingsDot.addEventListener('pointerleave', function () { resetHoldVisual(false); });
   } else {
     settingsDot.addEventListener('touchstart', beginHold);
     settingsDot.addEventListener('touchend', function () { endHold(false); });
-    settingsDot.addEventListener('touchcancel', resetHoldVisual);
+    settingsDot.addEventListener('touchcancel', function () { resetHoldVisual(false); });
     settingsDot.addEventListener('mousedown', beginHold);
     settingsDot.addEventListener('mouseup', function () { endHold(false); });
-    settingsDot.addEventListener('mouseleave', resetHoldVisual);
+    settingsDot.addEventListener('mouseleave', function () { resetHoldVisual(false); });
   }
   settingsDot.onclick = function () {
     if (holdTriggered) {
@@ -3054,6 +3375,7 @@ if (typeof document !== 'undefined') {
   // Wire settings controls
   function syncSettingsInputs() {
     el('noteInput').value = settings.dailyNote;
+    el('todayOnlyToggle').checked = settings.dailyNoteTodayOnly !== false;
     el('defaultTipToggle').checked = settings.showDefaultTip;
     for (var d = 0; d < 7; d++) {
       el(WEEK_IDS[d]).value = settings.weeklyNotes[d] || '';
@@ -3065,10 +3387,20 @@ if (typeof document !== 'undefined') {
     el('hourFormat').value = String(settings.hourFormat);
     el('fontSize').value = settings.fontSize;
     el('showSeconds').checked = settings.showSeconds;
+    el('showLunar').checked = settings.showLunar !== false;
   }
 
   el('noteInput').addEventListener('input', function () {
+    clearUndoNote();
     settings.dailyNote = this.value.slice(0, 160);
+    settings.dailyNoteDate = settings.dailyNote.trim() ? getLocalDateKey(new Date()) : '';
+    saveSettings();
+  });
+  el('todayOnlyToggle').addEventListener('change', function () {
+    settings.dailyNoteTodayOnly = this.checked;
+    if (this.checked && settings.dailyNote.trim() && !settings.dailyNoteDate) {
+      settings.dailyNoteDate = getLocalDateKey(new Date());
+    }
     saveSettings();
   });
   el('defaultTipToggle').addEventListener('change', function () {
@@ -3076,22 +3408,42 @@ if (typeof document !== 'undefined') {
     saveSettings();
   });
 
+  function applyNoteWithUndo(nextText) {
+    var prevText = settings.dailyNote || '';
+    var prevDate = settings.dailyNoteDate || '';
+    if (prevText.trim() && prevText !== nextText) {
+      showUndoNote(prevText, prevDate);
+    } else {
+      clearUndoNote();
+    }
+    settings.dailyNote = nextText;
+    settings.dailyNoteDate = nextText.trim() ? getLocalDateKey(new Date()) : '';
+    el('noteInput').value = settings.dailyNote;
+    saveSettings();
+  }
+
   function bindPreset(btnId, textKey) {
     el(btnId).onclick = function () {
       var t = messages[document.documentElement.lang] || messages.en;
-      settings.dailyNote = t[textKey];
-      el('noteInput').value = settings.dailyNote;
-      saveSettings();
+      applyNoteWithUndo(t[textKey]);
     };
   }
   bindPreset('presetMed', 'presetMed');
   bindPreset('presetClinic', 'presetClinic');
   bindPreset('presetWarm', 'presetWarm');
   el('clearNoteBtn').onclick = function () {
-    settings.dailyNote = '';
-    el('noteInput').value = '';
-    saveSettings();
+    applyNoteWithUndo('');
   };
+  if (undoNoteBtn) {
+    undoNoteBtn.onclick = function () {
+      if (!lastNoteSnapshot) return;
+      settings.dailyNote = lastNoteSnapshot.text;
+      settings.dailyNoteDate = lastNoteSnapshot.date;
+      el('noteInput').value = settings.dailyNote;
+      clearUndoNote();
+      saveSettings();
+    };
+  }
 
   for (var w = 0; w < 7; w++) {
     (function (idx) {
@@ -3125,6 +3477,10 @@ if (typeof document !== 'undefined') {
   });
   el('showSeconds').addEventListener('change', function () {
     settings.showSeconds = this.checked;
+    saveSettings();
+  });
+  el('showLunar').addEventListener('change', function () {
+    settings.showLunar = this.checked;
     saveSettings();
   });
 
@@ -3215,11 +3571,15 @@ if (typeof document !== 'undefined') {
     var lunarRow = el('lunarRow');
     var lunarText = el('lunarText');
     var badges = el('lunarBadges');
+    while (badges.firstChild) badges.removeChild(badges.firstChild);
+    if (settings.showLunar === false) {
+      lunarRow.hidden = true;
+      return;
+    }
     var info = (typeof dayClockLunar !== 'undefined')
       ? dayClockLunar.getLunarDate(now.getFullYear(), now.getMonth() + 1, now.getDate())
       : null;
 
-    while (badges.firstChild) badges.removeChild(badges.firstChild);
     if (!info) {
       lunarRow.hidden = true;
       return;
@@ -3278,6 +3638,10 @@ if (typeof document !== 'undefined') {
     el('clockTime').textContent = formatClock(h, m, s, settings.hourFormat);
     var secEl = el('clockSec');
     secEl.hidden = !settings.showSeconds;
+    var digitsEl = secEl.parentNode;
+    if (digitsEl && digitsEl.classList) {
+      digitsEl.classList.toggle('has-seconds', Boolean(settings.showSeconds));
+    }
     if (settings.showSeconds) {
       secEl.textContent = ':' + (s < 10 ? '0' + s : String(s));
     }
@@ -3285,7 +3649,15 @@ if (typeof document !== 'undefined') {
     el('dateMain').textContent = formatGregorianDate(now, code, t);
     renderLunar(now, code, t);
 
-    var rem = resolveReminder(settings, now.getDay(), t);
+    var todayKey = getLocalDateKey(now);
+    if (isDailyNoteExpired(settings, todayKey) && settings.dailyNote) {
+      settings.dailyNote = '';
+      settings.dailyNoteDate = '';
+      try { localStorage.setItem(settingsKey, JSON.stringify(settings)); } catch (e) {}
+      if (dialog && dialog.open && el('noteInput')) el('noteInput').value = '';
+    }
+
+    var rem = resolveReminder(settings, now.getDay(), t, todayKey);
     el('reminderCard').hidden = !rem.visible;
     if (rem.visible) {
       el('reminderText').textContent = rem.main;
