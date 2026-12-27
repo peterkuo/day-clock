@@ -1,0 +1,3720 @@
+<!doctype html>
+<html lang="en" data-theme="day" data-size="large">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Day Clock — a large-print, zero-button day and night bedside calendar clock with offline lunar dates and family reminders for older adults.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Day Clock">
+  <meta property="og:description" content="A calm, high-contrast day/night bedside calendar clock with offline lunar dates and family reminders for older adults.">
+  <title>Day Clock</title>
+  <meta name="apple-mobile-web-app-title" content="Day Clock">
+  <meta name="application-name" content="Day Clock">
+  <meta name="robots" content="noindex">
+  <style>
+/* Muji-inspired warm paper day mode & low-glare warm amber night mode.
+   Built with standard CSS properties compatible with older iPads and Android tablets. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  --bg: #f5f3ec;
+  --surface: #fbf9f4;
+  --surface-card: #eae6dc;
+  --ink: #1e2420;
+  --ink-soft: #4c554e;
+  --ink-quiet: #717972;
+  --accent: #2e5240;
+  --accent-ink: #f8f7f2;
+  --badge-bg: #dde5df;
+  --badge-ink: #1f4030;
+  --badge-border: #bac9bf;
+  --line: #d6d1c4;
+  --danger: #b83b3b;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --tap-min: 44px;
+  --scale: 1;
+  font: 100%/1.45 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(10px, 2.6svh, 26px)); }
+}
+
+html[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #11100e;
+  --surface: #1b1814;
+  --surface-card: #1d1914;
+  --ink: #f0b965;
+  --ink-soft: #cf994d;
+  --ink-quiet: #8d6833;
+  --accent: #d99b43;
+  --accent-ink: #16120c;
+  --badge-bg: #322411;
+  --badge-ink: #f5c678;
+  --badge-border: #6e4e21;
+  --line: #342b1f;
+  --danger: #e27468;
+}
+
+html[data-size="standard"] { --scale: 0.88; }
+html[data-size="large"] { --scale: 1; }
+html[data-size="xlarge"] { --scale: 1.14; }
+
+* { box-sizing: border-box; }
+body, h2, h3, p { margin: 0; }
+button, select, input, textarea, a { font: inherit; color: inherit; }
+button, select, a { touch-action: manipulation; cursor: pointer; }
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color 350ms ease, color 350ms ease;
+}
+
+main {
+  width: 100%;
+  max-width: 72rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--clear-top)
+    max(16px, env(safe-area-inset-right, 0px))
+    max(14px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 10px;
+}
+
+.version-line {
+  white-space: nowrap;
+  color: var(--ink-quiet);
+  font-size: 0.92rem;
+  font-weight: 500;
+  opacity: 0.82;
+}
+.credit { margin-inline-start: 0.25rem; }
+
+.corner-gate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.hold-hint {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 13px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.hold-hint:not(:empty) { opacity: 1; }
+.hold-hint.holding {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* Visually quiet dot inside a generous 48x48 hit target so elders never tap it by mistake */
+#settingsDot {
+  width: 48px;
+  height: 48px;
+  margin-inline-end: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+#settingsDot svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+.ring-track {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2.5;
+}
+.ring-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 88;
+  stroke-dashoffset: 88;
+  transform: rotate(-90deg);
+  transform-origin: 18px 18px;
+  opacity: 0;
+}
+.dot-core {
+  fill: var(--ink-quiet);
+  opacity: 0.34;
+  transition: opacity 160ms ease, fill 160ms ease;
+}
+#settingsDot.holding .dot-core {
+  fill: var(--accent);
+  opacity: 0.95;
+}
+#settingsDot.holding .ring-track { stroke: var(--line); }
+#settingsDot.holding .ring-fill { opacity: 1; }
+
+/* Hero clock & calendar block */
+.clock-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 0;
+  gap: clamp(10px, 2.6vh, 28px);
+}
+
+.time-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.4vh, 14px);
+  max-width: 100%;
+}
+
+.period-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: calc(clamp(1.2rem, 3.4vmin, 2.15rem) * var(--scale));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+.period-chip svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+}
+
+.time-digits {
+  font-size: calc(clamp(4.2rem, 22vmin, 13.5rem) * var(--scale));
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.time-digits.has-seconds {
+  font-size: calc(clamp(3.1rem, 17.5vmin, 11.5rem) * var(--scale));
+}
+@media (max-width: 420px) {
+  .time-digits.has-seconds {
+    font-size: calc(clamp(2.65rem, 15.5vmin, 6rem) * var(--scale));
+  }
+}
+.clock-sec {
+  font-size: 0.42em;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-inline-start: 0.08em;
+}
+.clock-sec[hidden] { display: none; }
+
+.date-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.3vh, 12px);
+  max-width: 100%;
+}
+
+.date-main {
+  font-size: calc(clamp(1.55rem, 5vmin, 3.25rem) * var(--scale));
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.lunar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  font-size: calc(clamp(1.15rem, 3.2vmin, 2.05rem) * var(--scale));
+  font-weight: 600;
+  color: var(--ink-soft);
+  line-height: 1.3;
+}
+.lunar-row[hidden] { display: none; }
+
+.lunar-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.lunar-badges:empty { display: none; }
+
+.lunar-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  border: 1px solid var(--badge-border);
+  font-weight: 700;
+  font-size: 0.92em;
+}
+
+/* Bottom daily reminder card */
+.reminder-card {
+  width: 100%;
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: clamp(12px, 2.2vh, 20px) clamp(16px, 3vw, 28px);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.reminder-card[hidden] { display: none; }
+
+.reminder-head {
+  font-size: calc(clamp(0.86rem, 1.9vmin, 1.08rem) * var(--scale));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+
+.reminder-text {
+  font-size: calc(clamp(1.2rem, 3.3vmin, 2.1rem) * var(--scale));
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.reminder-weekly {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-size: calc(clamp(1.05rem, 2.7vmin, 1.7rem) * var(--scale));
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.reminder-weekly[hidden] { display: none; }
+
+/* Landscape optimization for wide tablets & phones */
+@media (min-aspect-ratio: 4/3) and (min-width: 720px) {
+  .time-row {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: clamp(14px, 2.4vw, 28px);
+  }
+  .period-chip { align-self: center; }
+}
+
+@media (max-height: 480px) {
+  main { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); padding-bottom: 8px; gap: 4px; }
+  header { min-height: 36px; }
+  .clock-stage { gap: 4px; }
+  .time-row { flex-direction: row; align-items: center; gap: 12px; }
+  .time-digits { font-size: calc(clamp(3.2rem, 19vh, 7rem) * var(--scale)); }
+  .date-main { font-size: calc(clamp(1.15rem, 6vh, 2rem) * var(--scale)); }
+  .lunar-row { font-size: calc(clamp(0.95rem, 4.5vh, 1.4rem) * var(--scale)); }
+  .period-chip { font-size: calc(clamp(0.95rem, 4.6vh, 1.4rem) * var(--scale)); padding: 4px 12px; }
+  .reminder-card { padding: 8px 14px; }
+  .reminder-head { display: none; }
+  .reminder-text { font-size: calc(clamp(1rem, 4.8vh, 1.45rem) * var(--scale)); }
+}
+
+/* Family settings & help dialog (with fallback for browsers without native <dialog>) */
+dialog {
+  width: min(94vw, 34rem);
+  max-width: 95vw;
+  max-height: 88vh;
+  max-height: 88dvh;
+  margin: auto;
+  padding: 0 1.25rem 0;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.28);
+}
+dialog:not([open]) { display: none; }
+dialog[open] {
+  display: block;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  z-index: 60;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.48); }
+.dialog-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.48);
+  z-index: 55;
+}
+.dialog-backdrop[hidden] { display: none; }
+
+dialog form {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  margin: 0 -1.25rem 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+dialog h2 { font-size: 1.2rem; }
+dialog h3 { font-size: 1.04rem; margin: 0 0 0.55rem; }
+dialog p { margin: 0.55rem 0 0.9rem; line-height: 1.55; }
+#close {
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+#close:hover { background: var(--surface-card); }
+
+.settings-section {
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.field-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+textarea, input[type="text"], select {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+textarea { resize: vertical; line-height: 1.45; }
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0.55rem 0 0.75rem;
+}
+.chip-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: start;
+}
+.chip-btn:active { filter: brightness(0.92); }
+.chip-clear { color: var(--danger); border-color: var(--danger); background: transparent; }
+
+.undo-bar {
+  margin: -0.25rem 0 0.6rem;
+}
+.undo-bar[hidden] { display: none; }
+.undo-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-min);
+  cursor: pointer;
+  margin-top: 0.25rem;
+}
+.check-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+.weekly-details { margin-top: 0.6rem; }
+.weekly-details summary {
+  min-height: 44px;
+  display: list-item;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.weekly-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+.weekly-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.weekly-item span {
+  min-width: 5.5rem;
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: var(--tap-min);
+  margin-bottom: 0.55rem;
+}
+.setting-row span { font-weight: 600; }
+.setting-row select { width: auto; min-width: 9.5rem; max-width: 100%; }
+
+.schedule-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.schedule-row[hidden] { display: none; }
+.schedule-row .setting-row { flex-direction: column; align-items: stretch; }
+.schedule-row select { width: 100%; min-width: 0; }
+
+.muted-note { color: var(--ink-soft); font-size: 0.94rem; }
+
+.more-details {
+  margin: 0.4rem 0 0.6rem;
+  border-top: 1px solid var(--line);
+}
+.more-details > summary {
+  min-height: 46px;
+  display: list-item;
+  padding: 12px 0;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.more-details-body {
+  padding-top: 0.25rem;
+}
+
+.share-box { margin: 0.25rem 0 0.9rem; }
+#share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius);
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.dialog-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: var(--surface);
+  margin: 0.8rem -1.25rem 0;
+  padding: 0.8rem 1.25rem 1rem;
+  border-top: 1px solid var(--line);
+}
+.primary-done-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.04rem;
+  font-weight: 700;
+}
+.primary-done-btn:active { filter: brightness(0.92); }
+#shareStatus:empty { display: none; }
+#shareStatus[data-kind="toast"] {
+  display: block;
+  margin-top: 0.45rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--accent);
+}
+#shareStatus[data-kind="manual"] {
+  display: block;
+  margin-top: 0.45rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#update[hidden] { display: none; }
+#update, #offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  font-weight: 600;
+  margin-top: 0.6rem;
+}
+#updateStatus:not(:empty) { display: block; margin: 0.4rem 0; color: var(--accent); font-weight: 600; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; color: inherit; background: var(--surface-card);
+  text-decoration: none; padding: 8px 12px; border-radius: 12px;
+  min-width: 48px; min-height: 44px; text-align: center;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+#versions [hidden] { display: none; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.2rem;
+  padding-top: 0.8rem;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+}
+footer a, footer summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  width: fit-content;
+  max-width: 100%;
+  color: var(--accent);
+}
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88rem; }
+
+.error-banner {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: 16px;
+  z-index: 80;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+  border: 2px solid var(--danger);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+.error-banner[hidden] { display: none; }
+.error-banner p { margin-bottom: 0.65rem; font-weight: 600; }
+.error-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.error-actions button {
+  flex: 1 1 auto;
+  min-height: var(--tap-min);
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+}
+#errorReset { color: var(--danger); border-color: var(--danger); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="version-line" dir="ltr"><small id="version"></small> <small class="credit">by TaiOne</small></span>
+      <div class="corner-gate">
+        <span id="holdHint" class="hold-hint" role="status" aria-live="polite"></span>
+        <button id="settingsDot" type="button" aria-label="Family settings" aria-haspopup="dialog">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="ring-track" cx="18" cy="18" r="14"/>
+            <circle id="holdRing" class="ring-fill" cx="18" cy="18" r="14"/>
+            <circle class="dot-core" cx="18" cy="18" r="3.5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="clock-stage" aria-live="off">
+      <div class="time-row">
+        <div class="period-chip">
+          <svg id="periodIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <span id="periodLabel">Afternoon</span>
+        </div>
+        <div class="time-digits" dir="ltr">
+          <span id="clockTime">3:45</span><span id="clockSec" class="clock-sec" hidden>:00</span>
+        </div>
+      </div>
+
+      <div class="date-block">
+        <div id="dateMain" class="date-main"></div>
+        <div id="lunarRow" class="lunar-row">
+          <span id="lunarText"></span>
+          <span id="lunarBadges" class="lunar-badges"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="reminderCard" class="reminder-card" aria-labelledby="reminderTitle">
+      <div id="reminderTitle" class="reminder-head" data-text="reminderHeading">Today's note</div>
+      <p id="reminderText" class="reminder-text"></p>
+      <p id="reminderWeekly" class="reminder-weekly" hidden></p>
+    </section>
+  </main>
+
+  <dialog id="settingsDialog" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="settingsTitle">Family settings &amp; guide</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <section class="settings-section" aria-labelledby="secReminder">
+      <h3 id="secReminder" data-text="reminderHeading">Today's note</h3>
+      <label class="field-label" for="noteInput" data-text="reminderLabel">Today's note for your elder</label>
+      <textarea id="noteInput" rows="2" maxlength="160" placeholder="e.g. Clinic visit at 2 PM"></textarea>
+      <div class="preset-row">
+        <button id="presetMed" type="button" class="chip-btn" data-text="presetMed">Medicine &amp; water</button>
+        <button id="presetClinic" type="button" class="chip-btn" data-text="presetClinic">Clinic visit</button>
+        <button id="presetWarm" type="button" class="chip-btn" data-text="presetWarm">Wear warm layer</button>
+        <button id="clearNoteBtn" type="button" class="chip-btn chip-clear" data-text="clearNote">Clear</button>
+      </div>
+      <div id="noteUndoBar" class="undo-bar" role="status" aria-live="polite" hidden>
+        <button id="undoNoteBtn" type="button" class="undo-btn" data-text="undoNote">Undo previous note</button>
+      </div>
+      <label class="check-row">
+        <input id="todayOnlyToggle" type="checkbox" checked>
+        <span data-text="todayOnlyToggle">Show today only (auto-clear tomorrow)</span>
+      </label>
+      <label class="check-row">
+        <input id="defaultTipToggle" type="checkbox">
+        <span data-text="defaultTipToggle">Show gentle reminder when no note is set</span>
+      </label>
+
+      <details class="weekly-details">
+        <summary data-text="weeklyHeading">Weekly repeating notes (Mon–Sun)</summary>
+        <div class="weekly-grid">
+          <label class="weekly-item"><span data-text="wd1">Monday</span><input id="wk1" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd2">Tuesday</span><input id="wk2" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd3">Wednesday</span><input id="wk3" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd4">Thursday</span><input id="wk4" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd5">Friday</span><input id="wk5" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd6">Saturday</span><input id="wk6" type="text" maxlength="100"></label>
+          <label class="weekly-item"><span data-text="wd0">Sunday</span><input id="wk0" type="text" maxlength="100"></label>
+        </div>
+      </details>
+    </section>
+
+    <section class="settings-section" aria-labelledby="secDisplay">
+      <h3 id="secDisplay" data-text="displayHeading">Display &amp; Day/Night</h3>
+      <label class="setting-row"><span data-text="themeModeLabel">Day / Night mode</span>
+        <select id="themeMode">
+          <option value="auto" data-text="themeAuto">Automatic</option>
+          <option value="day" data-text="themeDay">Always day</option>
+          <option value="night" data-text="themeNight">Always night</option>
+        </select>
+      </label>
+      <div id="scheduleRow" class="schedule-row">
+        <label class="setting-row"><span data-text="dayStartLabel">Day starts at</span>
+          <select id="dayStart">
+            <option value="5">05:00</option>
+            <option value="6">06:00</option>
+            <option value="7">07:00</option>
+            <option value="8">08:00</option>
+            <option value="9">09:00</option>
+          </select>
+        </label>
+        <label class="setting-row"><span data-text="nightStartLabel">Night starts at</span>
+          <select id="nightStart">
+            <option value="17">17:00</option>
+            <option value="18">18:00</option>
+            <option value="19">19:00</option>
+            <option value="20">20:00</option>
+            <option value="21">21:00</option>
+            <option value="22">22:00</option>
+          </select>
+        </label>
+      </div>
+      <label class="setting-row"><span data-text="hourFormatLabel">Clock format</span>
+        <select id="hourFormat">
+          <option value="12" data-text="format12h">12-hour</option>
+          <option value="24" data-text="format24h">24-hour</option>
+        </select>
+      </label>
+      <label class="setting-row"><span data-text="fontSizeLabel">Text size</span>
+        <select id="fontSize">
+          <option value="standard" data-text="sizeStandard">Standard</option>
+          <option value="large" data-text="sizeLarge">Large</option>
+          <option value="xlarge" data-text="sizeXLarge">Extra large</option>
+        </select>
+      </label>
+      <label class="check-row">
+        <input id="showSeconds" type="checkbox">
+        <span data-text="showSecondsLabel">Show seconds</span>
+      </label>
+      <label class="check-row">
+        <input id="showLunar" type="checkbox" checked>
+        <span data-text="showLunarLabel">Show lunar date &amp; solar terms</span>
+      </label>
+    </section>
+
+    <section class="settings-section" aria-labelledby="secWake">
+      <h3 id="secWake" data-text="wakeLockHeading">Keep screen awake</h3>
+      <p id="wakeLockInfo" class="muted-note"></p>
+    </section>
+
+    <details id="moreInfoDetails" class="more-details">
+      <summary data-text="moreInfoHeading">Share, offline install &amp; more</summary>
+      <div class="more-details-body">
+        <div class="share-box">
+          <button id="share" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/>
+            </svg>
+            <span data-text="share">Share this app</span>
+          </button>
+          <span id="shareStatus" role="status" aria-live="polite"></span>
+        </div>
+
+        <label class="setting-row"><span data-text="language">Language</span>
+          <select id="language" aria-label="Language"></select>
+        </label>
+        <p data-text="usage"></p>
+
+    <p data-text="fixedVersion"></p>
+
+        <footer>
+          <p data-text="author"></p>
+          <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+          <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        </footer>
+      </div>
+    </details>
+
+    <div class="dialog-footer">
+      <button id="doneSettings" type="button" class="primary-done-btn" data-text="doneBtn">Done, back to clock</button>
+    </div>
+  </dialog>
+
+  <div id="dialogBackdrop" class="dialog-backdrop" hidden aria-hidden="true"></div>
+
+  <aside id="errorBanner" class="error-banner" role="alert" hidden>
+    <p data-text="errorNotice">Something went wrong.</p>
+    <div class="error-actions">
+      <button id="errorReset" type="button" data-text="errorReset">Reset &amp; reload</button>
+      <button id="errorReload" type="button" data-text="errorReload">Reload</button>
+    </div>
+  </aside>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+var messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Day Clock",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Family settings & help",
+    "close": "Close",
+    "holdHint": "Hold corner 2s for settings",
+    "settingsTitle": "Family settings & guide",
+    "periodDawn": "Early morning",
+    "periodMorning": "Morning",
+    "periodNoon": "Midday",
+    "periodAfternoon": "Afternoon",
+    "periodEvening": "Evening",
+    "periodNight": "Night",
+    "periodLateNight": "Late night",
+    "reminderHeading": "Today's note",
+    "reminderLabel": "Today's note for your elder",
+    "reminderPlaceholder": "e.g. Clinic visit at 2 PM — bring health card",
+    "clearNote": "Clear",
+    "presetMed": "Remember medicine & warm water",
+    "presetClinic": "Appointment today — bring health card",
+    "presetWarm": "Cooler today — wear an extra layer",
+    "weeklyHeading": "Weekly repeating notes (Mon–Sun)",
+    "defaultTipToggle": "Show gentle reminder when no note is set",
+    "defaultTipText": "Please remember to drink warm water and stand up slowly.",
+    "displayHeading": "Display & Day/Night",
+    "themeModeLabel": "Day / Night mode",
+    "themeAuto": "Automatic (by schedule)",
+    "themeDay": "Always day (warm paper)",
+    "themeNight": "Always night (warm amber)",
+    "dayStartLabel": "Day starts at",
+    "nightStartLabel": "Night starts at",
+    "hourFormatLabel": "Clock format",
+    "format12h": "12-hour with period",
+    "format24h": "24-hour with period",
+    "fontSizeLabel": "Text size",
+    "sizeStandard": "Standard",
+    "sizeLarge": "Large",
+    "sizeXLarge": "Extra large",
+    "showSecondsLabel": "Show seconds",
+    "wakeLockHeading": "Keep screen awake",
+    "wakeLockActive": "Screen wake lock is active while this page stays visible.",
+    "wakeLockFallback": "This browser cannot lock the screen awake. Set tablet Auto-Lock to Never in system settings and keep it plugged in.",
+    "lunarPrefix": "Lunar",
+    "lunarFirstBadge": "1st",
+    "lunarFifteenthBadge": "15th",
+    "solarTermPrefix": "Solar term",
+    "wd0": "Sunday",
+    "wd1": "Monday",
+    "wd2": "Tuesday",
+    "wd3": "Wednesday",
+    "wd4": "Thursday",
+    "wd5": "Friday",
+    "wd6": "Saturday",
+    "usage": "Designed for older adults on a bedside tablet. The main screen stays **free of buttons**; press and hold the **top-right dot for 2 seconds** to open family settings.",
+    "installApple": "In Safari, tap **Share → Add to Home Screen → Add**.",
+    "installAndroid": "In Chrome, open the **⋮ menu** and choose **Install** or **Add to Home screen**.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates each time you open or reload this page.",
+    "updates": "To update this installed app, select **Check for updates and install**. The new version takes effect next time you open it.",
+    "downloadHelp": "Save this version as a **standalone offline HTML** file. Downloading does not update the installed app.",
+    "fixedVersion": "This **offline HTML** file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they'll bring Taiwan a little closer to your heart.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "share": "Share this app",
+    "shareCopied": "Link copied",
+    "shareManual": "Copy link:",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsLabel": "Browse more apps by TaiOne",
+    "errorNotice": "Something went wrong. You can reload or reset settings.",
+    "errorReset": "Reset & reload",
+    "errorReload": "Reload",
+    "holdUnlocking": "Hold to unlock ({s}s)…",
+    "todayOnlyToggle": "Show today only (auto-clear tomorrow)",
+    "undoNote": "Undo previous note",
+    "showLunarLabel": "Show lunar date & solar terms",
+    "moreInfoHeading": "Share, offline install & more",
+    "doneBtn": "Done, back to clock"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "日夜桌邊日曆鐘",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "家屬設定與說明",
+    "close": "關閉",
+    "holdHint": "長按右上角 2 秒開啟設定",
+    "settingsTitle": "家屬設定與使用說明",
+    "periodDawn": "清晨",
+    "periodMorning": "上午",
+    "periodNoon": "中午",
+    "periodAfternoon": "下午",
+    "periodEvening": "傍晚",
+    "periodNight": "晚上",
+    "periodLateNight": "深夜",
+    "reminderHeading": "今日叮嚀",
+    "reminderLabel": "今日一句叮嚀（顯示於鐘面下方）",
+    "reminderPlaceholder": "例：下午 2 點女兒接你回診，記得帶健保卡",
+    "clearNote": "清除",
+    "presetMed": "記得按時服藥、多喝溫開水",
+    "presetClinic": "今天有門診回診，記得帶健保卡",
+    "presetWarm": "天氣轉涼，起身活動請多加件外套",
+    "weeklyHeading": "星期一～日固定循環事項",
+    "defaultTipToggle": "未填寫叮嚀時，顯示日常溫和提醒",
+    "defaultTipText": "請記得適時補充溫開水，起身請放慢腳步。",
+    "displayHeading": "畫面與日夜切換",
+    "themeModeLabel": "日夜模式",
+    "themeAuto": "自動依時間切換",
+    "themeDay": "固定日間柔白",
+    "themeNight": "固定夜間暖琥珀",
+    "dayStartLabel": "日間開始",
+    "nightStartLabel": "夜間開始",
+    "hourFormatLabel": "時間制",
+    "format12h": "12 小時制（搭配時段詞）",
+    "format24h": "24 小時制（搭配時段詞）",
+    "fontSizeLabel": "字級大小",
+    "sizeStandard": "標準",
+    "sizeLarge": "大字",
+    "sizeXLarge": "特大",
+    "showSecondsLabel": "顯示秒數",
+    "wakeLockHeading": "螢幕常亮說明",
+    "wakeLockActive": "已啟用網頁自動常亮（畫面維持開啟時會盡量避免休眠）。",
+    "wakeLockFallback": "此舊裝置瀏覽器不支援自動防休眠。請於平板「顯示器與亮度 → 自動鎖定」設為「永不」，並建議插電放置桌邊。",
+    "lunarPrefix": "農曆",
+    "lunarFirstBadge": "初一",
+    "lunarFifteenthBadge": "十五",
+    "solarTermPrefix": "節氣",
+    "wd0": "星期日",
+    "wd1": "星期一",
+    "wd2": "星期二",
+    "wd3": "星期三",
+    "wd4": "星期四",
+    "wd5": "星期五",
+    "wd6": "星期六",
+    "usage": "專為長輩與舊平板設計的桌邊日曆鐘。主畫面**沒有設定按鈕**以防誤觸；家屬只需**長按右上角圓點 2 秒**即可進入設定叮嚀與字級。",
+    "installApple": "在 Safari 點**「分享」→「加入主畫面」→「加入」**。",
+    "installAndroid": "在 Chrome 點**「⋮」**，選擇**「安裝」或「加到主畫面」**，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按**「檢查更新並安裝」**時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為**離線 HTML**。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "這份**離線 HTML** 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "share": "分享這個小工具",
+    "shareCopied": "已複製網址",
+    "shareManual": "請複製網址：",
+    "moreApps": "更多 TaiOne 的小工具 ↗",
+    "moreAppsLabel": "瀏覽更多 TaiOne 的小工具",
+    "errorNotice": "畫面發生異常，請重新載入或重設偏好。",
+    "errorReset": "重設並重載",
+    "errorReload": "重新載入",
+    "holdUnlocking": "按住解鎖設定（{s} 秒）…",
+    "todayOnlyToggle": "僅限今日顯示（明天自動清空）",
+    "undoNote": "復原剛才內容",
+    "showLunarLabel": "顯示農曆與節氣",
+    "moreInfoHeading": "分享、離線安裝與更多資訊",
+    "doneBtn": "完成，回到時鐘"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "日夜桌边日历钟",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "家属设置与说明",
+    "close": "关闭",
+    "holdHint": "长按右上角 2 秒打开设置",
+    "settingsTitle": "家属设置与使用说明",
+    "periodDawn": "清晨",
+    "periodMorning": "上午",
+    "periodNoon": "中午",
+    "periodAfternoon": "下午",
+    "periodEvening": "傍晚",
+    "periodNight": "晚上",
+    "periodLateNight": "深夜",
+    "reminderHeading": "今日叮嘱",
+    "reminderLabel": "今日一句叮嘱（显示于钟面下方）",
+    "reminderPlaceholder": "例：下午 2 点女儿接您复诊，记得带医保卡",
+    "clearNote": "清除",
+    "presetMed": "记得按时服药、多喝温水",
+    "presetClinic": "今天有门诊复诊，记得带医保卡",
+    "presetWarm": "天气转凉，起身活动请多加件外套",
+    "weeklyHeading": "星期一至日固定循环事项",
+    "defaultTipToggle": "未填写叮嘱时，显示日常温和提醒",
+    "defaultTipText": "请记得适时补充温水，起身请放慢脚步。",
+    "displayHeading": "画面与日夜切换",
+    "themeModeLabel": "日夜模式",
+    "themeAuto": "自动按时段切换",
+    "themeDay": "固定日间柔白",
+    "themeNight": "固定夜间暖琥珀",
+    "dayStartLabel": "日间开始",
+    "nightStartLabel": "夜间开始",
+    "hourFormatLabel": "时间制",
+    "format12h": "12 小时制（搭配时段词）",
+    "format24h": "24 小时制（搭配时段词）",
+    "fontSizeLabel": "字号大小",
+    "sizeStandard": "标准",
+    "sizeLarge": "大字",
+    "sizeXLarge": "特大",
+    "showSecondsLabel": "显示秒数",
+    "wakeLockHeading": "屏幕常亮说明",
+    "wakeLockActive": "已启用网页自动常亮（页面保持打开时尽量避免休眠）。",
+    "wakeLockFallback": "此设备浏览器不支持自动防休眠，建议在平板系统设置中将自动锁屏设为永不，并插电放置桌边。",
+    "lunarPrefix": "农历",
+    "lunarFirstBadge": "初一",
+    "lunarFifteenthBadge": "十五",
+    "solarTermPrefix": "节气",
+    "wd0": "星期日",
+    "wd1": "星期一",
+    "wd2": "星期二",
+    "wd3": "星期三",
+    "wd4": "星期四",
+    "wd5": "星期五",
+    "wd6": "星期六",
+    "usage": "专为长辈与旧平板设计的桌边日历钟。主界面**没有设置按钮**以防误触；家属只需**长按右上角圆点 2 秒**即可进入设置叮嘱与字号。",
+    "installApple": "在 Safari 中点**“分享”→“添加到主屏幕”→“添加”**。",
+    "installAndroid": "在 Chrome 中点按**“⋮”**，选择**“安装”或“添加到主屏幕”**，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "联网打开或刷新时，浏览器会自动检查并应用新版。",
+    "updates": "主屏幕版仅在你点按**“检查更新并安装”**时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为**离线 HTML**。下载不会更新主屏幕版。要用新版，请更新后再下载。",
+    "fixedVersion": "这份**离线 HTML** 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "正在检查…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络连接后再试。",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "share": "分享这个小工具",
+    "shareCopied": "已复制链接",
+    "shareManual": "请复制链接：",
+    "moreApps": "更多 TaiOne 的小工具 ↗",
+    "moreAppsLabel": "浏览更多 TaiOne 的小工具",
+    "errorNotice": "页面发生异常，请刷新或重置偏好设置。",
+    "errorReset": "重置并刷新",
+    "errorReload": "刷新",
+    "holdUnlocking": "按住解锁设置（{s} 秒）…",
+    "todayOnlyToggle": "仅限今日显示（明天自动清空）",
+    "undoNote": "撤销刚才内容",
+    "showLunarLabel": "显示农历与节气",
+    "moreInfoHeading": "分享、离线安装与更多信息",
+    "doneBtn": "完成，回到时钟"
+  },
+  "ja": {
+    "name": "日本語",
+    "appTitle": "昼夜がわかる卓上日めくり時計",
+    "language": "言語",
+    "auto": "自動検出",
+    "help": "ご家族向け設定・説明",
+    "close": "閉じる",
+    "holdHint": "右上を2秒長押しで設定",
+    "settingsTitle": "ご家族向け設定・使い方",
+    "periodDawn": "早朝",
+    "periodMorning": "午前",
+    "periodNoon": "昼",
+    "periodAfternoon": "午後",
+    "periodEvening": "夕方",
+    "periodNight": "夜",
+    "periodLateNight": "深夜",
+    "reminderHeading": "今日のひとこと",
+    "reminderLabel": "画面下に表示する今日の伝言",
+    "reminderPlaceholder": "例：14時に病院へ行くので保険証を忘れずに",
+    "clearNote": "消去",
+    "presetMed": "お薬と水分補給を忘れずに",
+    "presetClinic": "今日は通院日です・診察券を持参",
+    "presetWarm": "冷えるので上着を一枚羽織ってください",
+    "weeklyHeading": "曜日ごとの定期メモ（月〜日）",
+    "defaultTipToggle": "伝言がない時は穏やかな案内を表示する",
+    "defaultTipText": "こまめに水分をとって、ゆっくり立ち上がりましょう。",
+    "displayHeading": "表示と昼夜切替",
+    "themeModeLabel": "昼夜モード",
+    "themeAuto": "時間帯で自動切替",
+    "themeDay": "昼モード固定（柔らかな白）",
+    "themeNight": "夜モード固定（琥珀色の暗め）",
+    "dayStartLabel": "昼の開始",
+    "nightStartLabel": "夜の開始",
+    "hourFormatLabel": "時刻表示",
+    "format12h": "12時間制（時間帯つき）",
+    "format24h": "24時間制（時間帯つき）",
+    "fontSizeLabel": "文字サイズ",
+    "sizeStandard": "標準",
+    "sizeLarge": "大",
+    "sizeXLarge": "特大",
+    "showSecondsLabel": "秒を表示",
+    "wakeLockHeading": "画面スリープ防止",
+    "wakeLockActive": "画面表示中は自動スリープ防止が有効です。",
+    "wakeLockFallback": "このブラウザはスリープ防止に非対応です。端末設定で自動ロックを「なし」にし、充電接続でお使いください。",
+    "lunarPrefix": "旧暦",
+    "lunarFirstBadge": "朔日",
+    "lunarFifteenthBadge": "十五日",
+    "solarTermPrefix": "節気",
+    "wd0": "日曜日",
+    "wd1": "月曜日",
+    "wd2": "火曜日",
+    "wd3": "水曜日",
+    "wd4": "木曜日",
+    "wd5": "金曜日",
+    "wd6": "土曜日",
+    "usage": "ご年配の方と古いタブレット向けの卓上時計です。誤操作を防ぐためメイン画面に**ボタンはありません**。**右上の点を2秒長押し**すると設定が開きます。",
+    "installApple": "Safari で**「共有」→「ホーム画面に追加」→「追加」**をタップします。",
+    "installAndroid": "Chrome の**「⋮」メニュー**から**「インストール」または「ホーム画面に追加」**を選びます。",
+    "download": "オフライン版 HTML をダウンロード",
+    "browserUpdates": "ブラウザで開くか再読み込みすると自動で最新版を確認します。",
+    "updates": "ホーム画面版は**「更新を確認してインストール」**を押した時だけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版を**オフライン用 HTML** として保存します。インストール版の更新にはなりません。",
+    "fixedVersion": "この**オフライン HTML** はオンラインでも自動更新されません。新版は再度ダウンロードしてください。",
+    "author": "TaiOne（タイワン）。これらの小さな道具が毎日の助けになれば幸いです。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新版です。",
+    "updated": "更新を保存しました。次回開いた時に反映されます。",
+    "updateFailed": "更新に失敗しました。通信環境をご確認ください。",
+    "pastTitle": "過去のバージョン",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別タブで開き、設定も独立して保存されます。単体 HTML のダウンロードも可能です。",
+    "openPast": "開く",
+    "savePast": "保存",
+    "pastAll": "すべて表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "過去のバージョンはありません。",
+    "pastUnavailable": "読み込めませんでした。接続を確認して再度開いてください。",
+    "share": "このアプリを共有",
+    "shareCopied": "リンクをコピーしました",
+    "shareManual": "リンクをコピー：",
+    "moreApps": "TaiOne の他のアプリ ↗",
+    "moreAppsLabel": "TaiOne の他のアプリを見る",
+    "errorNotice": "エラーが発生しました。再読み込みまたは設定を初期化してください。",
+    "errorReset": "初期化して再読込",
+    "errorReload": "再読み込み",
+    "holdUnlocking": "長押しで設定を開く（残り {s} 秒）…",
+    "todayOnlyToggle": "今日だけ表示（明日は自動消去）",
+    "undoNote": "前のメモに戻す",
+    "showLunarLabel": "旧暦と二十四節気を表示",
+    "moreInfoHeading": "共有・オフライン保存・詳細",
+    "doneBtn": "完了して時計に戻る"
+  },
+  "ko": {
+    "name": "한국어",
+    "appTitle": "주야 구분 탁상 달력 시계",
+    "language": "언어",
+    "auto": "자동 감지",
+    "help": "가족 설정 및 안내",
+    "close": "닫기",
+    "holdHint": "오른쪽 위를 2초 길게 누르면 설정",
+    "settingsTitle": "가족 설정 및 사용 안내",
+    "periodDawn": "이른 아침",
+    "periodMorning": "오전",
+    "periodNoon": "정오",
+    "periodAfternoon": "오후",
+    "periodEvening": "저녁",
+    "periodNight": "밤",
+    "periodLateNight": "심야",
+    "reminderHeading": "오늘의 안내",
+    "reminderLabel": "화면 아래에 표시할 오늘의 메모",
+    "reminderPlaceholder": "예: 오후 2시 병원 진료 — 건강보험증 챙기세요",
+    "clearNote": "지우기",
+    "presetMed": "약 복용과 따뜻한 물 드시는 것 잊지 마세요",
+    "presetClinic": "오늘 병원 예약이 있습니다",
+    "presetWarm": "날씨가 쌀쌀하니 겉옷을 챙겨 입으세요",
+    "weeklyHeading": "요일별 반복 안내 (월–일)",
+    "defaultTipToggle": "메모가 없을 때 잔잔한 기본 안내 표시",
+    "defaultTipText": "따뜻한 물을 자주 드시고 천천히 일어나세요.",
+    "displayHeading": "화면 및 주야 설정",
+    "themeModeLabel": "주야 모드",
+    "themeAuto": "시간대별 자동 전환",
+    "themeDay": "주간 고정 (부드러운 종이색)",
+    "themeNight": "야간 고정 (은은한 호박색)",
+    "dayStartLabel": "주간 시작",
+    "nightStartLabel": "야간 시작",
+    "hourFormatLabel": "시간 형식",
+    "format12h": "12시간제 (시간대 표시 포함)",
+    "format24h": "24시간제 (시간대 표시 포함)",
+    "fontSizeLabel": "글자 크기",
+    "sizeStandard": "보통",
+    "sizeLarge": "크게",
+    "sizeXLarge": "아주 크게",
+    "showSecondsLabel": "초 표시",
+    "wakeLockHeading": "화면 켜짐 유지",
+    "wakeLockActive": "화면이 보이는 동안 자동 꺼짐 방지가 활성화되어 있습니다.",
+    "wakeLockFallback": "이 브라우저는 화면 유지 기능을 지원하지 않습니다. 태블릿 설정에서 자동 잠금을 '안 함'으로 두고 충전기를 연결하세요.",
+    "lunarPrefix": "음력",
+    "lunarFirstBadge": "초하루",
+    "lunarFifteenthBadge": "보름",
+    "solarTermPrefix": "절기",
+    "wd0": "일요일",
+    "wd1": "월요일",
+    "wd2": "화요일",
+    "wd3": "수요일",
+    "wd4": "목요일",
+    "wd5": "금요일",
+    "wd6": "토요일",
+    "usage": "어르신과 태블릿을 위한 탁상 시계입니다. 오작동을 막기 위해 **주 화면에 버튼이 없으며**, **오른쪽 위 점을 2초 길게 누르면** 설정이 열립니다.",
+    "installApple": "Safari에서 **공유 → 홈 화면에 추가 → 추가**를 누르세요.",
+    "installAndroid": "Chrome의 **⋮ 메뉴**에서 **설치** 또는 **홈 화면에 추가**를 선택하세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서 열거나 새로고침할 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 **업데이트 확인 및 설치**를 누를 때만 업데이트되며 다음 실행 시 적용됩니다.",
+    "downloadHelp": "현재 버전을 **오프라인 HTML** 파일로 저장합니다. 설치된 앱은 자동으로 업데이트되지 않습니다.",
+    "fixedVersion": "이 **오프라인 HTML** 파일은 온라인 상태에서도 자동 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만(Taiwan)과 비슷한 발음의 필명입니다. 이 작은 도구들이 일상에 도움이 되길 바랍니다.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "업데이트가 저장되었습니다. 앱을 다시 열면 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결 후 다시 시도하세요.",
+    "pastTitle": "이전 버전",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전을 별도 탭에서 열거나 HTML 파일로 저장할 수 있습니다. 현재 앱에는 영향을 주지 않습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 보기",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인한 뒤 다시 열어 주세요.",
+    "share": "이 앱 공유하기",
+    "shareCopied": "링크를 복사했습니다",
+    "shareManual": "링크 복사:",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 둘러보기",
+    "errorNotice": "문제가 발생했습니다. 새로고침하거나 설정을 초기화해 주세요.",
+    "errorReset": "초기화 및 새로고침",
+    "errorReload": "새로고침",
+    "holdUnlocking": "길게 눌러 설정 열기 ({s}초)…",
+    "todayOnlyToggle": "오늘만 표시 (내일 자동 삭제)",
+    "undoNote": "이전 메모 되돌리기",
+    "showLunarLabel": "음력 및 절기 표시",
+    "moreInfoHeading": "공유, 오프라인 설치 및 더보기",
+    "doneBtn": "완료, 시계로 돌아가기"
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "Reloj calendario día y noche",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajustes familiares y ayuda",
+    "close": "Cerrar",
+    "holdHint": "Mantén pulsado 2 s para ajustes",
+    "settingsTitle": "Ajustes familiares y guía",
+    "periodDawn": "Madrugada",
+    "periodMorning": "Mañana",
+    "periodNoon": "Mediodía",
+    "periodAfternoon": "Tarde",
+    "periodEvening": "Atardecer",
+    "periodNight": "Noche",
+    "periodLateNight": "Noche tardía",
+    "reminderHeading": "Nota de hoy",
+    "reminderLabel": "Nota de hoy para tu familiar",
+    "reminderPlaceholder": "Ej.: Consulta médica a las 14:00, llevar tarjeta",
+    "clearNote": "Borrar",
+    "presetMed": "Tomar la medicina y beber agua tibia",
+    "presetClinic": "Cita médica hoy — llevar tarjeta",
+    "presetWarm": "Día fresco — abrigarse al levantarse",
+    "weeklyHeading": "Notas semanales fijas (lun–dom)",
+    "defaultTipToggle": "Mostrar recordatorio suave si no hay nota",
+    "defaultTipText": "Recuerda beber agua y levantarte despacio.",
+    "displayHeading": "Pantalla y modo día/noche",
+    "themeModeLabel": "Modo día / noche",
+    "themeAuto": "Automático según la hora",
+    "themeDay": "Siempre día (papel cálido)",
+    "themeNight": "Siempre noche (ámbar oscuro)",
+    "dayStartLabel": "Inicio del día",
+    "nightStartLabel": "Inicio de la noche",
+    "hourFormatLabel": "Formato de hora",
+    "format12h": "12 horas con franja horaria",
+    "format24h": "24 horas con franja horaria",
+    "fontSizeLabel": "Tamaño de texto",
+    "sizeStandard": "Estándar",
+    "sizeLarge": "Grande",
+    "sizeXLarge": "Muy grande",
+    "showSecondsLabel": "Mostrar segundos",
+    "wakeLockHeading": "Mantener pantalla encendida",
+    "wakeLockActive": "El bloqueo de reposo está activo mientras la pantalla sea visible.",
+    "wakeLockFallback": "Este navegador no admite bloqueo de pantalla. Configura el bloqueo automático en Nunca y deja la tableta enchufada.",
+    "lunarPrefix": "Lunar",
+    "lunarFirstBadge": "Día 1",
+    "lunarFifteenthBadge": "Día 15",
+    "solarTermPrefix": "Término solar",
+    "wd0": "Domingo",
+    "wd1": "Lunes",
+    "wd2": "Martes",
+    "wd3": "Miércoles",
+    "wd4": "Jueves",
+    "wd5": "Viernes",
+    "wd6": "Sábado",
+    "usage": "Pensado para adultos mayores en una tableta de mesa. La pantalla principal **no tiene botones**; mantén pulsado el **punto superior derecho 2 segundos** para abrir ajustes.",
+    "installApple": "En Safari, toca **Compartir → Añadir a pantalla de inicio → Añadir**.",
+    "installAndroid": "En Chrome, abre el **menú ⋮** y elige **Instalar** o **Añadir a pantalla de inicio**.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones cada vez que abres esta página.",
+    "updates": "Para actualizar la app instalada, pulsa **Buscar actualizaciones e instalar**. Se aplicará la próxima vez que la abras.",
+    "downloadHelp": "Guarda esta versión como archivo **HTML sin conexión**. No actualiza la app instalada.",
+    "fixedVersion": "Este archivo **HTML** nunca se actualiza solo, ni siquiera con internet. Descárgalo de nuevo para obtener una versión nueva.",
+    "author": "TaiOne suena como Taiwán. Espero que estas pequeñas herramientas hagan tu día más fácil.",
+    "checkUpdate": "Buscar actualizaciones e instalar",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "Actualización guardada. Se aplicará al volver a abrir la app.",
+    "updateFailed": "Error al actualizar. Inténtalo con conexión.",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión anterior en otra pestaña con ajustes propios o descarga su archivo HTML.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Conéctate a internet y vuelve a abrir el historial.",
+    "share": "Compartir esta app",
+    "shareCopied": "Enlace copiado",
+    "shareManual": "Copiar enlace:",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsLabel": "Ver más apps de TaiOne",
+    "errorNotice": "Algo salió mal. Puedes recargar o restablecer los ajustes.",
+    "errorReset": "Restablecer y recargar",
+    "errorReload": "Recargar",
+    "holdUnlocking": "Mantén pulsado para abrir ({s} s)…",
+    "todayOnlyToggle": "Mostrar solo hoy (se borra mañana)",
+    "undoNote": "Deshacer nota anterior",
+    "showLunarLabel": "Mostrar fecha lunar y términos solares",
+    "moreInfoHeading": "Compartir, instalación sin conexión y más",
+    "doneBtn": "Listo, volver al reloj"
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Relógio calendário dia e noite",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Configurações familiares e ajuda",
+    "close": "Fechar",
+    "holdHint": "Segure 2 s para abrir ajustes",
+    "settingsTitle": "Configurações familiares e guia",
+    "periodDawn": "Madrugada",
+    "periodMorning": "Manhã",
+    "periodNoon": "Meio-dia",
+    "periodAfternoon": "Tarde",
+    "periodEvening": "Fim de tarde",
+    "periodNight": "Noite",
+    "periodLateNight": "Alta noite",
+    "reminderHeading": "Recado de hoje",
+    "reminderLabel": "Recado de hoje para o idoso",
+    "reminderPlaceholder": "Ex.: Consulta às 14h — levar documento",
+    "clearNote": "Limpar",
+    "presetMed": "Tomar o remédio e beber água morna",
+    "presetClinic": "Consulta hoje — levar documento",
+    "presetWarm": "Tempo fresco — vestir um casaco ao sair",
+    "weeklyHeading": "Recados fixos da semana (seg–dom)",
+    "defaultTipToggle": "Mostrar lembrete suave se não houver recado",
+    "defaultTipText": "Lembre-se de beber água e levantar devagar.",
+    "displayHeading": "Tela e modo dia/noite",
+    "themeModeLabel": "Modo dia / noite",
+    "themeAuto": "Automático pelo horário",
+    "themeDay": "Sempre dia (papel claro)",
+    "themeNight": "Sempre noite (âmbar escuro)",
+    "dayStartLabel": "Início do dia",
+    "nightStartLabel": "Início da noite",
+    "hourFormatLabel": "Formato da hora",
+    "format12h": "12 horas com período",
+    "format24h": "24 horas com período",
+    "fontSizeLabel": "Tamanho do texto",
+    "sizeStandard": "Padrão",
+    "sizeLarge": "Grande",
+    "sizeXLarge": "Extra grande",
+    "showSecondsLabel": "Mostrar segundos",
+    "wakeLockHeading": "Manter tela ligada",
+    "wakeLockActive": "A tela permanece ligada enquanto esta página estiver visível.",
+    "wakeLockFallback": "Este navegador não bloqueia o desligamento da tela. Defina o bloqueio do tablet como Nunca e deixe-o na tomada.",
+    "lunarPrefix": "Lunar",
+    "lunarFirstBadge": "Dia 1",
+    "lunarFifteenthBadge": "Dia 15",
+    "solarTermPrefix": "Termo solar",
+    "wd0": "Domingo",
+    "wd1": "Segunda-feira",
+    "wd2": "Terça-feira",
+    "wd3": "Quarta-feira",
+    "wd4": "Quinta-feira",
+    "wd5": "Sexta-feira",
+    "wd6": "Sábado",
+    "usage": "Feito para idosos em um tablet de mesa. A tela principal **não tem botões**; segure o **ponto superior direito por 2 segundos** para abrir os ajustes.",
+    "installApple": "No Safari, toque em **Compartilhar → Adicionar à Tela de Início → Adicionar**.",
+    "installAndroid": "No Chrome, abra o **menu ⋮** e escolha **Instalar** ou **Adicionar à tela inicial**.",
+    "download": "Baixar HTML offline",
+    "browserUpdates": "O navegador verifica atualizações ao abrir esta página.",
+    "updates": "Para atualizar o app instalado, selecione **Verificar atualizações e instalar**. A nova versão vale na próxima abertura.",
+    "downloadHelp": "Salva esta versão como arquivo **HTML offline**. Não atualiza o app instalado.",
+    "fixedVersion": "Este arquivo **HTML** nunca se atualiza sozinho, mesmo online. Baixe novamente para atualizar.",
+    "author": "TaiOne lembra Taiwan. Espero que estas pequenas ferramentas facilitem o seu dia.",
+    "checkUpdate": "Verificar atualizações e instalar",
+    "checking": "Verificando…",
+    "latest": "Já está na versão mais recente.",
+    "updated": "Atualização salva. Será aplicada ao reabrir o app.",
+    "updateFailed": "Falha ao atualizar. Tente com internet.",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão anterior em outra aba com ajustes separados ou baixe o arquivo HTML.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Mostrar todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Nenhuma versão anterior disponível.",
+    "pastUnavailable": "Conecte-se à internet e reabra o histórico.",
+    "share": "Compartilhar este app",
+    "shareCopied": "Link copiado",
+    "shareManual": "Copiar link:",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsLabel": "Ver mais apps de TaiOne",
+    "errorNotice": "Algo deu errado. Recarregue ou redefina as preferências.",
+    "errorReset": "Redefinir e recarregar",
+    "errorReload": "Recarregar",
+    "holdUnlocking": "Mantenha pressionado para abrir ({s}s)…",
+    "todayOnlyToggle": "Mostrar só hoje (limpar amanhã)",
+    "undoNote": "Desfazer nota anterior",
+    "showLunarLabel": "Mostrar data lunar e termos solares",
+    "moreInfoHeading": "Compartilhar, instalar offline e mais",
+    "doneBtn": "Concluído, voltar ao relógio"
+  },
+  "fr": {
+    "name": "Français",
+    "appTitle": "Horloge calendrier jour et nuit",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Réglages famille et aide",
+    "close": "Fermer",
+    "holdHint": "Maintenir 2 s pour les réglages",
+    "settingsTitle": "Réglages famille et guide",
+    "periodDawn": "Petit matin",
+    "periodMorning": "Matin",
+    "periodNoon": "Midi",
+    "periodAfternoon": "Après-midi",
+    "periodEvening": "Soirée",
+    "periodNight": "Nuit",
+    "periodLateNight": "Nuit profonde",
+    "reminderHeading": "Message du jour",
+    "reminderLabel": "Note du jour pour votre proche",
+    "reminderPlaceholder": "Ex. : Rendez-vous médical à 14 h",
+    "clearNote": "Effacer",
+    "presetMed": "Prendre les médicaments et boire de l'eau",
+    "presetClinic": "Rendez-vous aujourd'hui — prendre la carte",
+    "presetWarm": "Temps frais — penser à mettre un gilet",
+    "weeklyHeading": "Rappels hebdomadaires (lun–dim)",
+    "defaultTipToggle": "Afficher un rappel discret sans note saisie",
+    "defaultTipText": "Pensez à boire de l'eau et à vous lever doucement.",
+    "displayHeading": "Affichage et jour/nuit",
+    "themeModeLabel": "Mode jour / nuit",
+    "themeAuto": "Automatique selon l'heure",
+    "themeDay": "Toujours jour (papier doux)",
+    "themeNight": "Toujours nuit (ambre chaud)",
+    "dayStartLabel": "Début du jour",
+    "nightStartLabel": "Début de la nuit",
+    "hourFormatLabel": "Format de l'heure",
+    "format12h": "12 heures avec moment de la journée",
+    "format24h": "24 heures avec moment de la journée",
+    "fontSizeLabel": "Taille du texte",
+    "sizeStandard": "Standard",
+    "sizeLarge": "Grand",
+    "sizeXLarge": "Très grand",
+    "showSecondsLabel": "Afficher les secondes",
+    "wakeLockHeading": "Garder l'écran allumé",
+    "wakeLockActive": "Le maintien d'écran est actif tant que la page est visible.",
+    "wakeLockFallback": "Ce navigateur ne bloque pas la mise en veille. Réglez le verrouillage auto sur Jamais et gardez la tablette branchée.",
+    "lunarPrefix": "Lunaire",
+    "lunarFirstBadge": "1er jour",
+    "lunarFifteenthBadge": "15e jour",
+    "solarTermPrefix": "Terme solaire",
+    "wd0": "Dimanche",
+    "wd1": "Lundi",
+    "wd2": "Mardi",
+    "wd3": "Mercredi",
+    "wd4": "Jeudi",
+    "wd5": "Vendredi",
+    "wd6": "Samedi",
+    "usage": "Conçue pour les seniors sur une tablette de chevet. L'écran principal est **sans bouton** ; maintenez le **point en haut à droite 2 secondes** pour ouvrir les réglages.",
+    "installApple": "Dans Safari, touchez **Partager → Sur l'écran d'accueil → Ajouter**.",
+    "installAndroid": "Dans Chrome, ouvrez le **menu ⋮** puis **Installer** ou **Ajouter à l'écran d'accueil**.",
+    "download": "Télécharger le HTML hors ligne",
+    "browserUpdates": "Le navigateur vérifie les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l'app installée, touchez **Vérifier les mises à jour et installer**. Elle s'appliquera à la prochaine ouverture.",
+    "downloadHelp": "Enregistre cette version en **HTML hors ligne**. Cela ne met pas à jour l'app installée.",
+    "fixedVersion": "Ce fichier **HTML** ne se met jamais à jour seul, même en ligne. Téléchargez-le à nouveau pour obtenir une nouvelle version.",
+    "author": "TaiOne évoque Taïwan. J'espère que ces petits outils vous simplifieront le quotidien.",
+    "checkUpdate": "Vérifier les mises à jour et installer",
+    "checking": "Vérification…",
+    "latest": "Déjà à jour.",
+    "updated": "Mise à jour prête pour la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Réessayez en ligne.",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une ancienne version dans un autre onglet avec ses propres réglages ou téléchargez son HTML.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Tout afficher",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune ancienne version.",
+    "pastUnavailable": "Connectez-vous à internet pour recharger l'historique.",
+    "share": "Partager cette app",
+    "shareCopied": "Lien copié",
+    "shareManual": "Copier le lien :",
+    "moreApps": "Plus d'apps par TaiOne ↗",
+    "moreAppsLabel": "Découvrir plus d'apps de TaiOne",
+    "errorNotice": "Une erreur est survenue. Rechargez ou réinitialisez les réglages.",
+    "errorReset": "Réinitialiser et recharger",
+    "errorReload": "Recharger",
+    "holdUnlocking": "Maintenez appuyé pour ouvrir ({s} s)…",
+    "todayOnlyToggle": "Afficher aujourd’hui seulement (effacé demain)",
+    "undoNote": "Rétablir la note précédente",
+    "showLunarLabel": "Afficher la date lunaire et les termes solaires",
+    "moreInfoHeading": "Partager, installation hors ligne et plus",
+    "doneBtn": "Terminé, retour à l’horloge"
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "Tag-Nacht-Kalenderuhr",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Familieneinstellungen & Hilfe",
+    "close": "Schließen",
+    "holdHint": "2 s gedrückt halten für Einstellungen",
+    "settingsTitle": "Familieneinstellungen & Anleitung",
+    "periodDawn": "Frühmorgens",
+    "periodMorning": "Vormittag",
+    "periodNoon": "Mittag",
+    "periodAfternoon": "Nachmittag",
+    "periodEvening": "Abend",
+    "periodNight": "Nacht",
+    "periodLateNight": "Späte Nacht",
+    "reminderHeading": "Hinweis heute",
+    "reminderLabel": "Tagesnotiz für Angehörige",
+    "reminderPlaceholder": "z. B. 14:00 Arzttermin – Krankenkassenkarte mitnehmen",
+    "clearNote": "Löschen",
+    "presetMed": "Medikamente einnehmen und warmes Wasser trinken",
+    "presetClinic": "Heute Arzttermin — Versichertenkarte mitnehmen",
+    "presetWarm": "Heute kühl — bitte eine Jacke anziehen",
+    "weeklyHeading": "Wöchentliche Hinweise (Mo–So)",
+    "defaultTipToggle": "Sanften Standardhinweis ohne eigene Notiz anzeigen",
+    "defaultTipText": "Bitte ausreichend Wasser trinken und langsam aufstehen.",
+    "displayHeading": "Anzeige & Tag/Nacht",
+    "themeModeLabel": "Tag-/Nachtmodus",
+    "themeAuto": "Automatisch nach Uhrzeit",
+    "themeDay": "Immer Tag (warmes Papier)",
+    "themeNight": "Immer Nacht (warmes Bernstein)",
+    "dayStartLabel": "Tag beginnt um",
+    "nightStartLabel": "Nacht beginnt um",
+    "hourFormatLabel": "Zeitformat",
+    "format12h": "12-Stunden mit Tageszeit",
+    "format24h": "24-Stunden mit Tageszeit",
+    "fontSizeLabel": "Schriftgröße",
+    "sizeStandard": "Standard",
+    "sizeLarge": "Groß",
+    "sizeXLarge": "Sehr groß",
+    "showSecondsLabel": "Sekunden anzeigen",
+    "wakeLockHeading": "Bildschirm wach halten",
+    "wakeLockActive": "Die Bildschirmsperre wird unterdrückt, solange die Seite sichtbar ist.",
+    "wakeLockFallback": "Dieser Browser unterstützt keine Wachhalte-Funktion. Stellen Sie die automatische Sperre auf Nie und lassen Sie das Gerät am Strom.",
+    "lunarPrefix": "Mondkalender",
+    "lunarFirstBadge": "1. Tag",
+    "lunarFifteenthBadge": "15. Tag",
+    "solarTermPrefix": "Sonnenabschnitt",
+    "wd0": "Sonntag",
+    "wd1": "Montag",
+    "wd2": "Dienstag",
+    "wd3": "Mittwoch",
+    "wd4": "Donnerstag",
+    "wd5": "Freitag",
+    "wd6": "Samstag",
+    "usage": "Für ältere Menschen auf dem Tisch-Tablet gestaltet. Der Hauptbildschirm bleibt **ohne Tasten**; halten Sie den **Punkt oben rechts 2 Sekunden gedrückt**, um Einstellungen zu öffnen.",
+    "installApple": "In Safari **Teilen → Zum Home-Bildschirm → Hinzufügen** antippen.",
+    "installAndroid": "In Chrome **⋮** öffnen und **Installieren** oder **Zum Startbildschirm** wählen.",
+    "download": "Offline-HTML herunterladen",
+    "browserUpdates": "Der Browser prüft beim Öffnen automatisch auf neue Versionen.",
+    "updates": "Zum Aktualisieren der installierten App **Nach Updates suchen und installieren** wählen. Wirksam beim nächsten Start.",
+    "downloadHelp": "Speichert diese Version als **Offline-HTML**. Die installierte App wird dadurch nicht aktualisiert.",
+    "fixedVersion": "Diese **HTML**-Datei aktualisiert sich auch online nicht selbst. Für eine neue Version bitte erneut herunterladen.",
+    "author": "TaiOne klingt wie Taiwan. Hoffentlich erleichtern diese kleinen Werkzeuge Ihren Alltag.",
+    "checkUpdate": "Nach Updates suchen und installieren",
+    "checking": "Prüfe…",
+    "latest": "Bereits aktuell.",
+    "updated": "Update gespeichert. Wird beim nächsten Öffnen aktiv.",
+    "updateFailed": "Update fehlgeschlagen. Bitte online erneut versuchen.",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Ältere Versionen öffnen sich in einem eigenen Tab mit getrennten Einstellungen oder als HTML-Download.",
+    "openPast": "Öffnen",
+    "savePast": "Laden",
+    "pastAll": "Alle Versionen zeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen vorhanden.",
+    "pastUnavailable": "Für den Verlauf bitte mit dem Internet verbinden.",
+    "share": "Diese App teilen",
+    "shareCopied": "Link kopiert",
+    "shareManual": "Link kopieren:",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne ansehen",
+    "errorNotice": "Etwas ist schiefgelaufen. Bitte neu laden oder zurücksetzen.",
+    "errorReset": "Zurücksetzen & neu laden",
+    "errorReload": "Neu laden",
+    "holdUnlocking": "Zum Öffnen gedrückt halten ({s} s)…",
+    "todayOnlyToggle": "Nur heute anzeigen (morgen automatisch löschen)",
+    "undoNote": "Vorherige Notiz wiederherstellen",
+    "showLunarLabel": "Monddatum und Sonnenbegriffe anzeigen",
+    "moreInfoHeading": "Teilen, Offline-Installation & mehr",
+    "doneBtn": "Fertig, zurück zur Uhr"
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Orologio calendario giorno e notte",
+    "language": "Lingua",
+    "auto": "Automatico",
+    "help": "Impostazioni famiglia e guida",
+    "close": "Chiudi",
+    "holdHint": "Tieni premuto 2 s per impostazioni",
+    "settingsTitle": "Impostazioni famiglia e guida",
+    "periodDawn": "Alba",
+    "periodMorning": "Mattina",
+    "periodNoon": "Mezzogiorno",
+    "periodAfternoon": "Pomeriggio",
+    "periodEvening": "Sera",
+    "periodNight": "Notte",
+    "periodLateNight": "Notte fonda",
+    "reminderHeading": "Promemoria di oggi",
+    "reminderLabel": "Nota di oggi per il familiare",
+    "reminderPlaceholder": "Es.: Visita alle 14:00 — portare tessera sanitaria",
+    "clearNote": "Cancella",
+    "presetMed": "Prendere le medicine e bere acqua tiepida",
+    "presetClinic": "Visita oggi — portare la tessera",
+    "presetWarm": "Aria fresca — indossare un maglione",
+    "weeklyHeading": "Promemoria settimanali (lun–dom)",
+    "defaultTipToggle": "Mostra un gentile avviso quando non c'è nota",
+    "defaultTipText": "Ricorda di bere acqua e alzarti con calma.",
+    "displayHeading": "Schermo e giorno/notte",
+    "themeModeLabel": "Modalità giorno / notte",
+    "themeAuto": "Automatico in base all'ora",
+    "themeDay": "Sempre giorno (carta chiara)",
+    "themeNight": "Sempre notte (ambra caldo)",
+    "dayStartLabel": "Inizio giorno",
+    "nightStartLabel": "Inizio notte",
+    "hourFormatLabel": "Formato ora",
+    "format12h": "12 ore con fascia oraria",
+    "format24h": "24 ore con fascia oraria",
+    "fontSizeLabel": "Dimensione testo",
+    "sizeStandard": "Standard",
+    "sizeLarge": "Grande",
+    "sizeXLarge": "Molto grande",
+    "showSecondsLabel": "Mostra secondi",
+    "wakeLockHeading": "Schermo sempre acceso",
+    "wakeLockActive": "Il blocco schermo è disattivato mentre la pagina è visibile.",
+    "wakeLockFallback": "Questo browser non mantiene lo schermo acceso. Imposta il blocco automatico su Mai e lascia il tablet collegato alla corrente.",
+    "lunarPrefix": "Lunare",
+    "lunarFirstBadge": "1° giorno",
+    "lunarFifteenthBadge": "15° giorno",
+    "solarTermPrefix": "Termine solare",
+    "wd0": "Domenica",
+    "wd1": "Lunedì",
+    "wd2": "Martedì",
+    "wd3": "Mercoledì",
+    "wd4": "Giovedì",
+    "wd5": "Venerdì",
+    "wd6": "Sabato",
+    "usage": "Pensato per anziani su un tablet da comodino. La schermata principale **non ha pulsanti**; tieni premuto il **punto in alto a destra per 2 secondi** per le impostazioni.",
+    "installApple": "In Safari tocca **Condividi → Aggiungi alla schermata Home → Aggiungi**.",
+    "installAndroid": "In Chrome apri il **menu ⋮** e scegli **Installa** o **Aggiungi a schermata Home**.",
+    "download": "Scarica HTML offline",
+    "browserUpdates": "Il browser controlla gli aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l'app installata, premi **Controlla aggiornamenti e installa**. Si applicherà alla prossima apertura.",
+    "downloadHelp": "Salva questa versione come file **HTML offline**. Non aggiorna l'app installata.",
+    "fixedVersion": "Questo file **HTML** non si aggiorna da solo neppure online. Scaricalo di nuovo per aggiornare.",
+    "author": "TaiOne richiama Taiwan. Spero che questi piccoli strumenti ti aiutino ogni giorno.",
+    "checkUpdate": "Controlla aggiornamenti e installa",
+    "checking": "Controllo…",
+    "latest": "Già aggiornato.",
+    "updated": "Aggiornamento salvato. Attivo alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Riprova online.",
+    "pastTitle": "Versioni precedenti",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione precedente in un'altra scheda o scarica il file HTML.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Collegati a internet e riapri la cronologia.",
+    "share": "Condividi questa app",
+    "shareCopied": "Link copiato",
+    "shareManual": "Copia link:",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsLabel": "Scopri altre app di TaiOne",
+    "errorNotice": "Si è verificato un errore. Ricarica o ripristina le impostazioni.",
+    "errorReset": "Ripristina e ricarica",
+    "errorReload": "Ricarica",
+    "holdUnlocking": "Tieni premuto per aprire ({s} s)…",
+    "todayOnlyToggle": "Mostra solo oggi (si cancella domani)",
+    "undoNote": "Ripristina nota precedente",
+    "showLunarLabel": "Mostra data lunare e termini solari",
+    "moreInfoHeading": "Condividi, installazione offline e altro",
+    "doneBtn": "Fatto, torna all’orologio"
+  },
+  "ru": {
+    "name": "Русский",
+    "appTitle": "Настольные часы-календарь",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Настройки и справка",
+    "close": "Закрыть",
+    "holdHint": "Удерживайте точку 2 с для настроек",
+    "settingsTitle": "Семейные настройки и справка",
+    "periodDawn": "Раннее утро",
+    "periodMorning": "Утро",
+    "periodNoon": "Полдень",
+    "periodAfternoon": "День",
+    "periodEvening": "Вечер",
+    "periodNight": "Ночь",
+    "periodLateNight": "Глубокая ночь",
+    "reminderHeading": "Заметка на сегодня",
+    "reminderLabel": "Напоминание на сегодня",
+    "reminderPlaceholder": "Напр.: в 14:00 приём у врача, взять полис",
+    "clearNote": "Очистить",
+    "presetMed": "Принять лекарство и попить тёплой воды",
+    "presetClinic": "Сегодня визит к врачу — взять документы",
+    "presetWarm": "Прохладно — наденьте тёплую кофту",
+    "weeklyHeading": "Еженедельные заметки (пн–вс)",
+    "defaultTipToggle": "Показывать спокойную подсказку, если заметка пуста",
+    "defaultTipText": "Не забывайте пить тёплую воду и вставайте не спеша.",
+    "displayHeading": "Экран и режим день/ночь",
+    "themeModeLabel": "Режим день / ночь",
+    "themeAuto": "Автоматически по времени",
+    "themeDay": "Всегда день (светлая бумага)",
+    "themeNight": "Всегда ночь (тёплый янтарный)",
+    "dayStartLabel": "Начало дня",
+    "nightStartLabel": "Начало ночи",
+    "hourFormatLabel": "Формат времени",
+    "format12h": "12-часовой с временем суток",
+    "format24h": "24-часовой с временем суток",
+    "fontSizeLabel": "Размер текста",
+    "sizeStandard": "Обычный",
+    "sizeLarge": "Крупный",
+    "sizeXLarge": "Очень крупный",
+    "showSecondsLabel": "Показывать секунды",
+    "wakeLockHeading": "Экран без сна",
+    "wakeLockActive": "Экран не гаснет, пока открыта эта страница.",
+    "wakeLockFallback": "Этот браузер не удерживает экран. Отключите автоблокировку в настройках планшета и держите его на зарядке.",
+    "lunarPrefix": "Лунный",
+    "lunarFirstBadge": "1-й день",
+    "lunarFifteenthBadge": "15-й день",
+    "solarTermPrefix": "Сезон",
+    "wd0": "Воскресенье",
+    "wd1": "Понедельник",
+    "wd2": "Вторник",
+    "wd3": "Среда",
+    "wd4": "Четверг",
+    "wd5": "Пятница",
+    "wd6": "Суббота",
+    "usage": "Сделано для пожилых людей и настольного планшета. На главном экране **нет кнопок**; удерживайте **точку в правом верхнем углу 2 секунды**, чтобы открыть настройки.",
+    "installApple": "В Safari нажмите **Поделиться → На экран «Домой» → Добавить**.",
+    "installAndroid": "В Chrome откройте **меню ⋮** и выберите **Установить** или **Добавить на гл. экран**.",
+    "download": "Скачать офлайн HTML",
+    "browserUpdates": "Браузер проверяет обновления при каждом открытии.",
+    "updates": "Для обновления установленного приложения нажмите **Проверить и установить обновления**. Изменения вступят в силу при следующем запуске.",
+    "downloadHelp": "Сохраняет текущую версию как **офлайн-файл HTML**. Это не обновляет установленное приложение.",
+    "fixedVersion": "Этот файл **HTML** никогда не обновляется сам, даже в сети. Скачайте его снова для новой версии.",
+    "author": "TaiOne созвучно слову Тайвань. Надеюсь, эти простые инструменты сделают ваш день удобнее.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Обновление сохранено и применится при следующем открытии.",
+    "updateFailed": "Не удалось обновить. Проверьте сеть.",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте прошлую версию в новой вкладке с отдельными настройками или скачайте HTML.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Показать все",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Предыдущих версий пока нет.",
+    "pastUnavailable": "Подключитесь к интернету, чтобы загрузить историю.",
+    "share": "Поделиться приложением",
+    "shareCopied": "Ссылка скопирована",
+    "shareManual": "Скопируйте ссылку:",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsLabel": "Смотреть другие приложения TaiOne",
+    "errorNotice": "Произошла ошибка. Обновите страницу или сбросьте настройки.",
+    "errorReset": "Сбросить и обновить",
+    "errorReload": "Обновить",
+    "holdUnlocking": "Удерживайте для открытия ({s} с)…",
+    "todayOnlyToggle": "Показать только сегодня (очистится завтра)",
+    "undoNote": "Вернуть прежнюю заметку",
+    "showLunarLabel": "Показывать лунный календарь и сезоны",
+    "moreInfoHeading": "Поделиться, офлайн-установка и ещё",
+    "doneBtn": "Готово, вернуться к часам"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appTitle": "Gece gündüz takvim saati",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Aile ayarları ve yardım",
+    "close": "Kapat",
+    "holdHint": "Ayarlar için köşeyi 2 sn basılı tutun",
+    "settingsTitle": "Aile ayarları ve kılavuz",
+    "periodDawn": "Sabaha karşı",
+    "periodMorning": "Sabah",
+    "periodNoon": "Öğle",
+    "periodAfternoon": "Öğleden sonra",
+    "periodEvening": "Akşam",
+    "periodNight": "Gece",
+    "periodLateNight": "Gece yarısı",
+    "reminderHeading": "Bugünün notu",
+    "reminderLabel": "Büyüğünüz için bugünün notu",
+    "reminderPlaceholder": "Örn: Saat 14:00'te doktor randevusu — kimliği alın",
+    "clearNote": "Temizle",
+    "presetMed": "İlaçlarınızı alın ve ılık su için",
+    "presetClinic": "Bugün doktor randevusu var",
+    "presetWarm": "Hava serin — üzerinize hırka alın",
+    "weeklyHeading": "Haftalık sabit notlar (Pzt–Paz)",
+    "defaultTipToggle": "Not yokken nazik günlük hatırlatma göster",
+    "defaultTipText": "Lütfen ılık su içmeyi ve yavaşça kalkmayı unutmayın.",
+    "displayHeading": "Ekran ve gündüz/gece",
+    "themeModeLabel": "Gündüz / Gece modu",
+    "themeAuto": "Saate göre otomatik",
+    "themeDay": "Her zaman gündüz (sıcak kâğıt)",
+    "themeNight": "Her zaman gece (kehribar)",
+    "dayStartLabel": "Gündüz başlangıcı",
+    "nightStartLabel": "Gece başlangıcı",
+    "hourFormatLabel": "Saat biçimi",
+    "format12h": "12 saat (vakit adıyla)",
+    "format24h": "24 saat (vakit adıyla)",
+    "fontSizeLabel": "Yazı boyutu",
+    "sizeStandard": "Standart",
+    "sizeLarge": "Büyük",
+    "sizeXLarge": "Çok büyük",
+    "showSecondsLabel": "Saniyeyi göster",
+    "wakeLockHeading": "Ekranı açık tut",
+    "wakeLockActive": "Bu sayfa açıkken ekranın kapanması engellenir.",
+    "wakeLockFallback": "Bu tarayıcı ekranı açık tutmayı desteklemiyor. Tablet ayarlarından otomatik kilidi Hiçbir Zaman yapın ve şarjda bırakın.",
+    "lunarPrefix": "Ay takvimi",
+    "lunarFirstBadge": "1. gün",
+    "lunarFifteenthBadge": "15. gün",
+    "solarTermPrefix": "Güneş dönemi",
+    "wd0": "Pazar",
+    "wd1": "Pazartesi",
+    "wd2": "Salı",
+    "wd3": "Çarşamba",
+    "wd4": "Perşembe",
+    "wd5": "Cuma",
+    "wd6": "Cumartesi",
+    "usage": "Yaşlılar için masaüstü tablet saati. Ana ekranda **hiç düğme yoktur**; ayarları açmak için **sağ üstteki noktaya 2 saniye basılı tutun**.",
+    "installApple": "Safari'de **Paylaş → Ana Ekrana Ekle → Ekle** adımlarını izleyin.",
+    "installAndroid": "Chrome'da **⋮ menüsünü** açıp **Yükle** veya **Ana ekrana ekle** seçeneğine dokunun.",
+    "download": "Çevrimdışı HTML indir",
+    "browserUpdates": "Tarayıcı sayfayı her açışınızda güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için **Güncellemeleri denetle ve yükle** düğmesine basın. Bir sonraki açılışta geçerli olur.",
+    "downloadHelp": "Bu sürümü **çevrimdışı HTML** olarak kaydeder. Yüklü uygulamayı güncellemez.",
+    "fixedVersion": "Bu **HTML** dosyası çevrimiçi olsa bile kendi kendini güncellemez. Yeni sürüm için tekrar indirin.",
+    "author": "TaiOne, Tayvan'ı çağrıştırır. Bu küçük araçların gününüzü kolaylaştırmasını dilerim.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Denetleniyor…",
+    "latest": "Zaten güncel.",
+    "updated": "Güncelleme kaydedildi. Bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Çevrimiçi tekrar deneyin.",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Eski bir sürümü ayrı ayarlarla yeni sekmede açın veya HTML dosyasını indirin.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Eski sürüm yok.",
+    "pastUnavailable": "Geçmişi görmek için internete bağlanın.",
+    "share": "Bu uygulamayı paylaş",
+    "shareCopied": "Bağlantı kopyalandı",
+    "shareManual": "Bağlantıyı kopyalayın:",
+    "moreApps": "TaiOne'dan daha fazla uygulama ↗",
+    "moreAppsLabel": "TaiOne'dan diğer uygulamalara göz atın",
+    "errorNotice": "Bir sorun oluştu. Sayfayı yenileyin veya ayarları sıfırlayın.",
+    "errorReset": "Sıfırla ve yenile",
+    "errorReload": "Yenile",
+    "holdUnlocking": "Ayarlar için basılı tutun ({s} sn)…",
+    "todayOnlyToggle": "Yalnızca bugün göster (yarın otomatik silinir)",
+    "undoNote": "Önceki notu geri al",
+    "showLunarLabel": "Ay takvimi ve güneş dönemlerini göster",
+    "moreInfoHeading": "Paylaş, çevrimdışı kurulum ve daha fazlası",
+    "doneBtn": "Bitti, saate dön"
+  },
+  "ar": {
+    "name": "العربية",
+    "appTitle": "ساعة تقويم للنهار والليل",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "إعدادات العائلة والمساعدة",
+    "close": "إغلاق",
+    "holdHint": "اضغط مطولاً ثانيتين للإعدادات",
+    "settingsTitle": "إعدادات العائلة والدليل",
+    "periodDawn": "الفجر",
+    "periodMorning": "الصباح",
+    "periodNoon": "الظهر",
+    "periodAfternoon": "العصر",
+    "periodEvening": "المساء",
+    "periodNight": "الليل",
+    "periodLateNight": "آخر الليل",
+    "reminderHeading": "ملاحظة اليوم",
+    "reminderLabel": "ملاحظة اليوم لكبار السن",
+    "reminderPlaceholder": "مثال: موعد الطبيب الساعة ٢ ظهراً",
+    "clearNote": "مسح",
+    "presetMed": "تذكر تناول الدواء وشرب الماء الدافئ",
+    "presetClinic": "موعد طبي اليوم — أحضر البطاقة الصحية",
+    "presetWarm": "الجو بارد — ارتدِ ملابس دافئة",
+    "weeklyHeading": "ملاحظات أسبوعية متكررة (الإثنين–الأحد)",
+    "defaultTipToggle": "إظهار تذكير لطيف عند عدم وجود ملاحظة",
+    "defaultTipText": "تذكر شرب الماء والنهوض ببطء.",
+    "displayHeading": "الشاشة والنهار/الليل",
+    "themeModeLabel": "وضع النهار / الليل",
+    "themeAuto": "تلقائي حسب الوقت",
+    "themeDay": "نهار دائماً (ورق هادئ)",
+    "themeNight": "ليل دائماً (كهرماني دافئ)",
+    "dayStartLabel": "بداية النهار",
+    "nightStartLabel": "بداية الليل",
+    "hourFormatLabel": "تنسيق الوقت",
+    "format12h": "١٢ ساعة مع الفترة",
+    "format24h": "٢٤ ساعة مع الفترة",
+    "fontSizeLabel": "حجم الخط",
+    "sizeStandard": "عادي",
+    "sizeLarge": "كبير",
+    "sizeXLarge": "كبير جداً",
+    "showSecondsLabel": "إظهار الثواني",
+    "wakeLockHeading": "إبقاء الشاشة مضاءة",
+    "wakeLockActive": "منع إطفاء الشاشة نشط أثناء عرض هذه الصفحة.",
+    "wakeLockFallback": "هذا المتصفح لا يدعم إبقاء الشاشة مضاءة. اضبط القفل التلقائي على أبداً وأبقِ الجهاز موصولاً بالشاحن.",
+    "lunarPrefix": "قمري",
+    "lunarFirstBadge": "اليوم ١",
+    "lunarFifteenthBadge": "اليوم ١٥",
+    "solarTermPrefix": "فصل شمسي",
+    "wd0": "الأحد",
+    "wd1": "الإثنين",
+    "wd2": "الثلاثاء",
+    "wd3": "الأربعاء",
+    "wd4": "الخميس",
+    "wd5": "الجمعة",
+    "wd6": "السبت",
+    "usage": "مصممة لكبار السن على جهاز لوحي بجانب السرير. الشاشة الرئيسية **خالية من الأزرار**؛ اضغط مطولاً على **النقطة في الزاوية العليا ثانيتين** لفتح الإعدادات.",
+    "installApple": "في Safari، اضغط **مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة**.",
+    "installAndroid": "في Chrome، افتح **قائمة ⋮** واختر **تثبيت** أو **الإضافة إلى الشاشة الرئيسية**.",
+    "download": "تنزيل ملف HTML دون إنترنت",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند فتح الصفحة.",
+    "updates": "لتحديث التطبيق المثبت، اختر **التحقق من التحديثات وتثبيتها**. يبدأ العمل بها عند الفتح التالي.",
+    "downloadHelp": "يحفظ هذا الإصدار كملف **HTML دون إنترنت**. لا يحدث التطبيق المثبت.",
+    "fixedVersion": "ملف **HTML** هذا لا يحدث نفسه أبداً حتى مع الإنترنت. أعد تنزيله للحصول على إصدار أحدث.",
+    "author": "TaiOne يشبه نطق تايوان. أتمنى أن تسهل هذه الأدوات البسيطة يومك.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقق…",
+    "latest": "أنت تستخدم أحدث إصدار.",
+    "updated": "تم حفظ التحديث وسيطبق عند الفتح التالي.",
+    "updateFailed": "فشل التحديث. حاول عند الاتصال بالإنترنت.",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصداراً سابقاً في تبويب جديد بإعدادات منفصلة أو نزّل ملف HTML.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة.",
+    "pastUnavailable": "اتصل بالإنترنت وأعد فتح السجل.",
+    "share": "مشاركة هذا التطبيق",
+    "shareCopied": "تم نسخ الرابط",
+    "shareManual": "نسخ الرابط:",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "moreAppsLabel": "تصفح المزيد من تطبيقات TaiOne",
+    "errorNotice": "حدث خطأ. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "errorReset": "إعادة ضبط وإعادة تحميل",
+    "errorReload": "إعادة تحميل",
+    "holdUnlocking": "اضغط مطولاً لفتح الإعدادات ({s} ث)…",
+    "todayOnlyToggle": "إظهار اليوم فقط (يُمسح تلقائياً غداً)",
+    "undoNote": "التراجع واستعادة الملاحظة السابقة",
+    "showLunarLabel": "إظهار التقويم القمري والمواسم الشمسية",
+    "moreInfoHeading": "المشاركة، التثبيت دون اتصال والمزيد",
+    "doneBtn": "تم، العودة إلى الساعة"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "दिन-रात कैलेंडर घड़ी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "परिवार सेटिंग और सहायता",
+    "close": "बंद करें",
+    "holdHint": "सेटिंग के लिए 2 सेकंड दबाए रखें",
+    "settingsTitle": "परिवार सेटिंग और मार्गदर्शन",
+    "periodDawn": "भोर",
+    "periodMorning": "सुबह",
+    "periodNoon": "दोपहर",
+    "periodAfternoon": "अपराह्न",
+    "periodEvening": "शाम",
+    "periodNight": "रात",
+    "periodLateNight": "देर रात",
+    "reminderHeading": "आज का संदेश",
+    "reminderLabel": "बुजुर्गों के लिए आज की सूचना",
+    "reminderPlaceholder": "जैसे: दोपहर 2 बजे डॉक्टर से मिलना है",
+    "clearNote": "साफ़ करें",
+    "presetMed": "समय पर दवाई लें और गुनगुना पानी पिएं",
+    "presetClinic": "आज अस्पताल जाना है — कार्ड साथ रखें",
+    "presetWarm": "मौसम ठंडा है — गर्म कपड़े पहनें",
+    "weeklyHeading": "साप्ताहिक नियमित सूचना (सोम–रवि)",
+    "defaultTipToggle": "कोई संदेश न होने पर हल्का सुझाव दिखाएं",
+    "defaultTipText": "कृपया गुनगुना पानी पिएं और धीरे से उठें।",
+    "displayHeading": "स्क्रीन और दिन/रात मोड",
+    "themeModeLabel": "दिन / रात मोड",
+    "themeAuto": "समय के अनुसार स्वचालित",
+    "themeDay": "हमेशा दिन (हल्का कागज़)",
+    "themeNight": "हमेशा रात (हल्का अंबर)",
+    "dayStartLabel": "दिन की शुरुआत",
+    "nightStartLabel": "रात की शुरुआत",
+    "hourFormatLabel": "समय प्रारूप",
+    "format12h": "12 घंटे (पहर के साथ)",
+    "format24h": "24 घंटे (पहर के साथ)",
+    "fontSizeLabel": "अक्षर का आकार",
+    "sizeStandard": "सामान्य",
+    "sizeLarge": "बड़ा",
+    "sizeXLarge": "अति बड़ा",
+    "showSecondsLabel": "सेकंड दिखाएं",
+    "wakeLockHeading": "स्क्रीन चालू रखें",
+    "wakeLockActive": "जब तक यह पृष्ठ खुला है, स्क्रीन बंद नहीं होगी।",
+    "wakeLockFallback": "यह ब्राउज़र स्क्रीन चालू रखने का समर्थन नहीं करता। टैबलेट की ऑटो-लॉक सेटिंग 'कभी नहीं' पर रखें और चार्जर लगाएं।",
+    "lunarPrefix": "चंद्र",
+    "lunarFirstBadge": "पहला दिन",
+    "lunarFifteenthBadge": "पंद्रहवां दिन",
+    "solarTermPrefix": "सौर पर्व",
+    "wd0": "रविवार",
+    "wd1": "सोमवार",
+    "wd2": "मंगलवार",
+    "wd3": "बुधवार",
+    "wd4": "गुरुवार",
+    "wd5": "शुक्रवार",
+    "wd6": "शनिवार",
+    "usage": "बुजुर्गों के टेबल टैबलेट के लिए बनाया गया। मुख्य स्क्रीन पर **कोई बटन नहीं है**; सेटिंग खोलने के लिए **ऊपरी दाएँ बिंदु को 2 सेकंड दबाए रखें**।",
+    "installApple": "Safari में **Share → Add to Home Screen → Add** पर टैप करें।",
+    "installAndroid": "Chrome में **⋮ मेनू** खोलकर **Install** या **Add to Home screen** चुनें।",
+    "download": "ऑफ़लाइन HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर नए अपडेट की जांच करता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए **अपडेट जांचें और इंस्टॉल करें** दबाएं। यह अगली बार खोलने पर लागू होगा।",
+    "downloadHelp": "वर्तमान संस्करण को **ऑफ़लाइन HTML** फ़ाइल के रूप में सहेजता है। इससे इंस्टॉल ऐप अपडेट नहीं होता।",
+    "fixedVersion": "यह **HTML** फ़ाइल ऑनलाइन होने पर भी अपने आप अपडेट नहीं होती। नए संस्करण के लिए दोबारा डाउनलोड करें।",
+    "author": "TaiOne का उच्चारण ताइवान जैसा है। आशा है ये छोटे उपकरण आपका दिन आसान बनाएंगे।",
+    "checkUpdate": "अपडेट जांचें और इंस्टॉल करें",
+    "checking": "जांच हो रही है…",
+    "latest": "पहले से ही नवीनतम संस्करण है।",
+    "updated": "अपडेट सहेजा गया। अगली बार खोलने पर लागू होगा।",
+    "updateFailed": "अपडेट विफल। इंटरनेट होने पर पुनः प्रयास करें।",
+    "pastTitle": "पुराने संस्करण",
+    "pastCurrent": "वर्तमान संस्करण",
+    "pastHint": "पुराने संस्करण को अलग टैब में खोलें या उसकी HTML फ़ाइल डाउनलोड करें।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड",
+    "pastAll": "सभी संस्करण दिखाएं",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पिछला संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट से जुड़कर इतिहास फिर से खोलें।",
+    "share": "इस ऐप को साझा करें",
+    "shareCopied": "लिंक कॉपी हो गया",
+    "shareManual": "लिंक कॉपी करें:",
+    "moreApps": "TaiOne के और ऐप ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें",
+    "errorNotice": "कुछ गलत हो गया। पेज रीलोड करें या सेटिंग रीसेट करें।",
+    "errorReset": "रीसेट और रीलोड",
+    "errorReload": "रीलोड करें",
+    "holdUnlocking": "सेटिंग्स खोलने के लिए दबाए रखें ({s} से)…",
+    "todayOnlyToggle": "केवल आज दिखाएं (कल अपने-आप हट जाएगा)",
+    "undoNote": "पिछला संदेश वापस लाएं",
+    "showLunarLabel": "चंद्र तिथि और सौर अवधि दिखाएं",
+    "moreInfoHeading": "शेयर, ऑफ़लाइन इंस्टॉल और अधिक",
+    "doneBtn": "पूर्ण, घड़ी पर लौटें"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appTitle": "দিন-রাত ক্যালেন্ডার ঘড়ি",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "পরিবারের সেটিং ও সাহায্য",
+    "close": "বন্ধ করুন",
+    "holdHint": "সেটিংয়ের জন্য ২ সেকেন্ড চেপে ধরুন",
+    "settingsTitle": "পরিবারের সেটিং ও নির্দেশিকা",
+    "periodDawn": "ভোর",
+    "periodMorning": "সকাল",
+    "periodNoon": "দুপুর",
+    "periodAfternoon": "বিকেল",
+    "periodEvening": "সন্ধ্যা",
+    "periodNight": "রাত",
+    "periodLateNight": "গভীর রাত",
+    "reminderHeading": "আজকের বার্তা",
+    "reminderLabel": "বয়স্কদের জন্য আজকের নোট",
+    "reminderPlaceholder": "যেমন: দুপুর ২টায় ডাক্তারের অ্যাপয়েন্টমেন্ট",
+    "clearNote": "মুছুন",
+    "presetMed": "সময়মতো ওষুধ খান এবং হালকা গরম পানি পান করুন",
+    "presetClinic": "আজ ডাক্তার দেখানো আছে — কার্ড সাথে নিন",
+    "presetWarm": "আবহাওয়া ঠান্ডা — গরম কাপড় পরুন",
+    "weeklyHeading": "সাপ্তাহিক নিয়মিত নোট (সোম–রবি)",
+    "defaultTipToggle": "কোনো নোট না থাকলে সাধারণ বার্তা দেখান",
+    "defaultTipText": "অনুগ্রহ করে পানি পান করুন এবং ধীরে উঠুন।",
+    "displayHeading": "ডিসপ্লে ও দিন/রাত",
+    "themeModeLabel": "দিন / রাত মোড",
+    "themeAuto": "সময় অনুযায়ী স্বয়ংক্রিয়",
+    "themeDay": "সবসময় দিন (হালকা কাগজ)",
+    "themeNight": "সবসময় রাত (উষ্ণ অ্যাম্বার)",
+    "dayStartLabel": "দিন শুরু",
+    "nightStartLabel": "রাত শুরু",
+    "hourFormatLabel": "সময়ের ধরন",
+    "format12h": "১২ ঘণ্টা (বেলাসহ)",
+    "format24h": "২৪ ঘণ্টা (বেলাসহ)",
+    "fontSizeLabel": "লেখার আকার",
+    "sizeStandard": "সাধারণ",
+    "sizeLarge": "বড়",
+    "sizeXLarge": "অতি বড়",
+    "showSecondsLabel": "সেকেন্ড দেখান",
+    "wakeLockHeading": "স্ক্রিন চালু রাখুন",
+    "wakeLockActive": "এই পৃষ্ঠা খোলা থাকলে স্ক্রিন বন্ধ হবে না।",
+    "wakeLockFallback": "এই ব্রাউজার স্ক্রিন জাগিয়ে রাখা সমর্থন করে না। ট্যাবলেট সেটিংয়ে অটো-লক 'কখনো নয়' করুন এবং চার্জারে রাখুন।",
+    "lunarPrefix": "চন্দ্র",
+    "lunarFirstBadge": "১ম দিন",
+    "lunarFifteenthBadge": "১৫তম দিন",
+    "solarTermPrefix": "সৌর পর্ব",
+    "wd0": "রবিবার",
+    "wd1": "সোমবার",
+    "wd2": "মঙ্গলবার",
+    "wd3": "বুধবার",
+    "wd4": "বৃহস্পতিবার",
+    "wd5": "শুক্রবার",
+    "wd6": "শনিবার",
+    "usage": "বয়স্কদের টেবিল ট্যাবলেটের জন্য তৈরি। মূল স্ক্রিনে **কোনো বোতাম নেই**; সেটিং খুলতে **উপরের ডান কোণের বিন্দু ২ সেকেন্ড চেপে ধরুন**।",
+    "installApple": "Safari-তে **Share → Add to Home Screen → Add** চাপুন।",
+    "installAndroid": "Chrome-এ **⋮ মেনু** খুলে **Install** বা **Add to Home screen** বেছে নিন।",
+    "download": "অফলাইন HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট পরীক্ষা করে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে **আপডেট পরীক্ষা ও ইনস্টল করুন** চাপুন। পরবর্তী খোলার সময় এটি চালু হবে।",
+    "downloadHelp": "এই সংস্করণটি **অফলাইন HTML** ফাইল হিসেবে সংরক্ষণ করে। এটি ইনস্টল করা অ্যাপ আপডেট করে না।",
+    "fixedVersion": "এই **HTML** ফাইলটি অনলাইনে থাকলেও নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne উচ্চারণ তাইওয়ানের মতো। আশা করি এই ছোট টুলগুলো আপনার দিন সহজ করবে।",
+    "checkUpdate": "আপডেট পরীক্ষা ও ইনস্টল করুন",
+    "checking": "পরীক্ষা হচ্ছে…",
+    "latest": "ইতিমধ্যেই সর্বশেষ সংস্করণ।",
+    "updated": "আপডেট সংরক্ষিত হয়েছে। পরের বার খুললে চালু হবে।",
+    "updateFailed": "আপডেট ব্যর্থ হয়েছে। অনলাইনে আবার চেষ্টা করুন।",
+    "pastTitle": "পূর্ববর্তী সংস্করণ",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আগের সংস্করণ আলাদা ট্যাবে খুলুন অথবা তার HTML ফাইল ডাউনলোড করুন।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখান",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "পূর্ববর্তী কোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইতিহাস দেখতে ইন্টারনেটে সংযুক্ত হন।",
+    "share": "অ্যাপটি শেয়ার করুন",
+    "shareCopied": "লিংক কপি হয়েছে",
+    "shareManual": "লিংক কপি করুন:",
+    "moreApps": "TaiOne-এর আরও অ্যাপ ↗",
+    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন",
+    "errorNotice": "সমস্যা হয়েছে। পেজ রিলোড করুন বা সেটিং রিসেট করুন।",
+    "errorReset": "রিসেট ও রিলোড",
+    "errorReload": "রিলোড",
+    "holdUnlocking": "সেটিংস খুলতে চেপে ধরে রাখুন ({s} সে)…",
+    "todayOnlyToggle": "শুধু আজ দেখান (আগামীকাল স্বয়ংক্রিয়ভাবে মুছবে)",
+    "undoNote": "আগের বার্তা ফিরিয়ে আনুন",
+    "showLunarLabel": "চান্দ্র তারিখ ও সৌর ঋতু দেখান",
+    "moreInfoHeading": "শেয়ার, অফলাইন ইনস্টল ও আরও তথ্য",
+    "doneBtn": "সম্পন্ন, ঘড়িতে ফিরুন"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Jam kalender siang malam",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Pengaturan keluarga & bantuan",
+    "close": "Tutup",
+    "holdHint": "Tahan 2 detik untuk pengaturan",
+    "settingsTitle": "Pengaturan keluarga & panduan",
+    "periodDawn": "Dini hari",
+    "periodMorning": "Pagi",
+    "periodNoon": "Siang",
+    "periodAfternoon": "Sore",
+    "periodEvening": "Senja",
+    "periodNight": "Malam",
+    "periodLateNight": "Larut malam",
+    "reminderHeading": "Catatan hari ini",
+    "reminderLabel": "Pesan hari ini untuk orang tua",
+    "reminderPlaceholder": "Mis. Kontrol dokter jam 14.00, bawa kartu sehat",
+    "clearNote": "Hapus",
+    "presetMed": "Minum obat dan air hangat secukupnya",
+    "presetClinic": "Jadwal kontrol hari ini — bawa kartu",
+    "presetWarm": "Cuaca sejuk — pakai jaket saat keluar",
+    "weeklyHeading": "Catatan rutin mingguan (Sen–Min)",
+    "defaultTipToggle": "Tampilkan pengingat lembut jika tidak ada catatan",
+    "defaultTipText": "Jangan lupa minum air hangat dan berdiri perlahan.",
+    "displayHeading": "Tampilan & Siang/Malam",
+    "themeModeLabel": "Mode Siang / Malam",
+    "themeAuto": "Otomatis sesuai waktu",
+    "themeDay": "Selalu siang (kertas cerah)",
+    "themeNight": "Selalu malam (amber hangat)",
+    "dayStartLabel": "Mulai siang",
+    "nightStartLabel": "Mulai malam",
+    "hourFormatLabel": "Format jam",
+    "format12h": "12 jam dengan keterangan waktu",
+    "format24h": "24 jam dengan keterangan waktu",
+    "fontSizeLabel": "Ukuran huruf",
+    "sizeStandard": "Standar",
+    "sizeLarge": "Besar",
+    "sizeXLarge": "Sangat besar",
+    "showSecondsLabel": "Tampilkan detik",
+    "wakeLockHeading": "Layar tetap menyala",
+    "wakeLockActive": "Layar tetap menyala selama halaman ini terbuka.",
+    "wakeLockFallback": "Browser ini tidak mendukung layar selalu menyala. Atur kunci otomatis tablet ke Jangan Pernah dan biarkan tercolok listrik.",
+    "lunarPrefix": "Imlek",
+    "lunarFirstBadge": "Tgl 1",
+    "lunarFifteenthBadge": "Tgl 15",
+    "solarTermPrefix": "Musim",
+    "wd0": "Minggu",
+    "wd1": "Senin",
+    "wd2": "Selasa",
+    "wd3": "Rabu",
+    "wd4": "Kamis",
+    "wd5": "Jumat",
+    "wd6": "Sabtu",
+    "usage": "Dirancang untuk lansia di tablet meja. Layar utama **bebas tombol**; tekan dan tahan **titik kanan atas 2 detik** untuk membuka pengaturan.",
+    "installApple": "Di Safari, ketuk **Bagikan → Tambah ke Layar Utama → Tambah**.",
+    "installAndroid": "Di Chrome, buka **menu ⋮** lalu pilih **Instal** atau **Tambahkan ke layar utama**.",
+    "download": "Unduh HTML offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali halaman dibuka.",
+    "updates": "Untuk memperbarui aplikasi terpasang, pilih **Periksa pembaruan dan pasang**. Berlaku saat dibuka kembali.",
+    "downloadHelp": "Menyimpan versi ini sebagai berkas **HTML offline**. Tidak memperbarui aplikasi terpasang.",
+    "fixedVersion": "Berkas **HTML** ini tidak pernah memperbarui dirinya sendiri meski online. Unduh lagi untuk versi baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Semoga alat sederhana ini membantu hari Anda.",
+    "checkUpdate": "Periksa pembaruan dan pasang",
+    "checking": "Memeriksa…",
+    "latest": "Sudah versi terbaru.",
+    "updated": "Pembaruan tersimpan. Berlaku saat dibuka kembali.",
+    "updateFailed": "Gagal memperbarui. Coba lagi saat online.",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi lama di tab terpisah dengan pengaturan terpisah atau unduh HTML-nya.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Hubungkan ke internet lalu buka ulang riwayat.",
+    "share": "Bagikan aplikasi ini",
+    "shareCopied": "Tautan disalin",
+    "shareManual": "Salin tautan:",
+    "moreApps": "Aplikasi lain dari TaiOne ↗",
+    "moreAppsLabel": "Lihat aplikasi lain dari TaiOne",
+    "errorNotice": "Terjadi gangguan. Muat ulang atau atur ulang preferensi.",
+    "errorReset": "Atur ulang & muat ulang",
+    "errorReload": "Muat ulang",
+    "holdUnlocking": "Tahan untuk membuka pengaturan ({s} dtk)…",
+    "todayOnlyToggle": "Tampilkan hari ini saja (otomatis terhapus besok)",
+    "undoNote": "Kembalikan catatan sebelumnya",
+    "showLunarLabel": "Tampilkan tanggal lunar & istilah surya",
+    "moreInfoHeading": "Bagikan, pasang offline & lainnya",
+    "doneBtn": "Selesai, kembali ke jam"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Đồng hồ lịch ngày đêm",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Cài đặt gia đình & hướng dẫn",
+    "close": "Đóng",
+    "holdHint": "Nhấn giữ 2 giây để mở cài đặt",
+    "settingsTitle": "Cài đặt gia đình & hướng dẫn",
+    "periodDawn": "Sáng sớm",
+    "periodMorning": "Buổi sáng",
+    "periodNoon": "Buổi trưa",
+    "periodAfternoon": "Buổi chiều",
+    "periodEvening": "Chiều tối",
+    "periodNight": "Buổi tối",
+    "periodLateNight": "Đêm khuya",
+    "reminderHeading": "Lời dặn hôm nay",
+    "reminderLabel": "Lời nhắc hôm nay cho người lớn tuổi",
+    "reminderPlaceholder": "VD: 2 giờ chiều đi khám bệnh — nhớ mang thẻ BHYT",
+    "clearNote": "Xóa",
+    "presetMed": "Nhớ uống thuốc đúng giờ và uống nước ấm",
+    "presetClinic": "Hôm nay có lịch khám — nhớ mang thẻ",
+    "presetWarm": "Trời se lạnh — mặc thêm áo ấm",
+    "weeklyHeading": "Lời nhắc cố định trong tuần (T2–CN)",
+    "defaultTipToggle": "Hiện lời nhắc nhẹ nhàng khi chưa nhập ghi chú",
+    "defaultTipText": "Nhớ uống nước ấm và đứng dậy từ từ.",
+    "displayHeading": "Hiển thị & Ngày/Đêm",
+    "themeModeLabel": "Chế độ Ngày / Đêm",
+    "themeAuto": "Tự động theo giờ",
+    "themeDay": "Luôn ban ngày (giấy sáng)",
+    "themeNight": "Luôn ban đêm (hổ phách dịu)",
+    "dayStartLabel": "Bắt đầu ban ngày",
+    "nightStartLabel": "Bắt đầu ban đêm",
+    "hourFormatLabel": "Định dạng giờ",
+    "format12h": "12 giờ kèm buổi",
+    "format24h": "24 giờ kèm buổi",
+    "fontSizeLabel": "Cỡ chữ",
+    "sizeStandard": "Chuẩn",
+    "sizeLarge": "Lớn",
+    "sizeXLarge": "Rất lớn",
+    "showSecondsLabel": "Hiện giây",
+    "wakeLockHeading": "Giữ màn hình luôn sáng",
+    "wakeLockActive": "Chế độ giữ màn hình sáng đang hoạt động khi trang mở.",
+    "wakeLockFallback": "Trình duyệt này không hỗ trợ khóa sáng màn hình. Hãy đặt Tự động khóa của máy tính bảng thành Không bao giờ và cắm sạc.",
+    "lunarPrefix": "Âm lịch",
+    "lunarFirstBadge": "Mùng 1",
+    "lunarFifteenthBadge": "Rằm",
+    "solarTermPrefix": "Tiết khí",
+    "wd0": "Chủ nhật",
+    "wd1": "Thứ hai",
+    "wd2": "Thứ ba",
+    "wd3": "Thứ tư",
+    "wd4": "Thứ năm",
+    "wd5": "Thứ sáu",
+    "wd6": "Thứ bảy",
+    "usage": "Thiết kế cho người lớn tuổi dùng trên máy tính bảng để bàn. Màn hình chính **không có nút bấm**; nhấn giữ **chấm tròn góc trên bên phải 2 giây** để mở cài đặt.",
+    "installApple": "Trong Safari, chạm **Chia sẻ → Thêm vào MH chính → Thêm**.",
+    "installAndroid": "Trong Chrome, mở **menu ⋮** và chọn **Cài đặt** hoặc **Thêm vào màn hình chính**.",
+    "download": "Tải bản HTML ngoại tuyến",
+    "browserUpdates": "Trình duyệt tự kiểm tra cập nhật mỗi khi mở trang.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn **Kiểm tra và cài đặt cập nhật**. Bản mới áp dụng ở lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản này thành tệp **HTML ngoại tuyến**. Việc tải không cập nhật ứng dụng đã cài.",
+    "fixedVersion": "Tệp **HTML** này không bao giờ tự cập nhật ngay cả khi có mạng. Hãy tải lại để có bản mới hơn.",
+    "author": "TaiOne nghe giống Đài Loan. Hy vọng công cụ nhỏ này giúp mỗi ngày của bạn dễ dàng hơn.",
+    "checkUpdate": "Kiểm tra và cài đặt cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Đã là bản mới nhất.",
+    "updated": "Đã lưu bản cập nhật. Áp dụng khi mở lại.",
+    "updateFailed": "Cập nhật thất bại. Thử lại khi có mạng.",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cũ ở tab mới với cài đặt riêng hoặc tải tệp HTML.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ hơn.",
+    "pastUnavailable": "Kết nối mạng và mở lại lịch sử để thử lại.",
+    "share": "Chia sẻ ứng dụng này",
+    "shareCopied": "Đã sao chép liên kết",
+    "shareManual": "Sao chép liên kết:",
+    "moreApps": "Thêm ứng dụng của TaiOne ↗",
+    "moreAppsLabel": "Xem thêm ứng dụng của TaiOne",
+    "errorNotice": "Đã xảy ra lỗi. Vui lòng tải lại hoặc đặt lại tùy chọn.",
+    "errorReset": "Đặt lại & tải lại",
+    "errorReload": "Tải lại",
+    "holdUnlocking": "Giữ để mở cài đặt ({s} giây)…",
+    "todayOnlyToggle": "Chỉ hiển thị hôm nay (tự xóa vào ngày mai)",
+    "undoNote": "Khôi phục lời nhắn trước",
+    "showLunarLabel": "Hiển thị âm lịch và tiết khí",
+    "moreInfoHeading": "Chia sẻ, cài đặt ngoại tuyến & thêm",
+    "doneBtn": "Xong, quay lại đồng hồ"
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "นาฬิกาปฏิทินกลางวันกลางคืน",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "การตั้งค่าครอบครัวและวิธีใช้",
+    "close": "ปิด",
+    "holdHint": "กดค้างมุมขวาบน 2 วินาทีเพื่อตั้งค่า",
+    "settingsTitle": "การตั้งค่าครอบครัวและคำแนะนำ",
+    "periodDawn": "เช้ามืด",
+    "periodMorning": "ตอนเช้า",
+    "periodNoon": "เที่ยง",
+    "periodAfternoon": "ตอนบ่าย",
+    "periodEvening": "ตอนเย็น",
+    "periodNight": "กลางคืน",
+    "periodLateNight": "ดึก",
+    "reminderHeading": "ข้อความวันนี้",
+    "reminderLabel": "ข้อความเตือนวันนี้สำหรับผู้สูงอายุ",
+    "reminderPlaceholder": "เช่น บ่าย 2 โมงมีนัดหมอ อย่าลืมบัตรประชาชน",
+    "clearNote": "ล้าง",
+    "presetMed": "อย่าลืมทานยาและดื่มน้ำอุ่น",
+    "presetClinic": "วันนี้มีนัดตรวจ — เตรียมบัตรให้พร้อม",
+    "presetWarm": "อากาศเย็น — สวมเสื้อคลุมให้ร่างกายอบอุ่น",
+    "weeklyHeading": "ข้อความประจำวันในสัปดาห์ (จ.–อา.)",
+    "defaultTipToggle": "แสดงคำแนะนำอ่อนโยนเมื่อยังไม่ได้ตั้งข้อความ",
+    "defaultTipText": "อย่าลืมดื่มน้ำอุ่นและลุกขึ้นช้าๆ นะครับ/คะ",
+    "displayHeading": "หน้าจอและกลางวัน/กลางคืน",
+    "themeModeLabel": "โหมดกลางวัน / กลางคืน",
+    "themeAuto": "อัตโนมัติตามเวลา",
+    "themeDay": "กลางวันตลอด (สีกระดาษนุ่ม)",
+    "themeNight": "กลางคืนตลอด (สีอำพันอุ่น)",
+    "dayStartLabel": "เริ่มกลางวัน",
+    "nightStartLabel": "เริ่มกลางคืน",
+    "hourFormatLabel": "รูปแบบเวลา",
+    "format12h": "12 ชั่วโมงพร้อมช่วงเวลา",
+    "format24h": "24 ชั่วโมงพร้อมช่วงเวลา",
+    "fontSizeLabel": "ขนาดตัวอักษร",
+    "sizeStandard": "ปกติ",
+    "sizeLarge": "ใหญ่",
+    "sizeXLarge": "ใหญ่มาก",
+    "showSecondsLabel": "แสดงวินาที",
+    "wakeLockHeading": "เปิดหน้าจอค้างไว้",
+    "wakeLockActive": "เปิดระบบป้องกันหน้าจอดับอัตโนมัติระหว่างเปิดหน้านี้แล้ว",
+    "wakeLockFallback": "เบราว์เซอร์นี้ไม่รองรับการเปิดจอค้างไว้ โปรดตั้งค่าล็อกหน้าจออัตโนมัติเป็น ไม่เลย และเสียบสายชาร์จไว้",
+    "lunarPrefix": "จันทรคติ",
+    "lunarFirstBadge": "ขึ้น/แรม 1",
+    "lunarFifteenthBadge": "วันเพ็ญ 15",
+    "solarTermPrefix": "ฤดูกาล",
+    "wd0": "วันอาทิตย์",
+    "wd1": "วันจันทร์",
+    "wd2": "วันอังคาร",
+    "wd3": "วันพุธ",
+    "wd4": "วันพฤหัสบดี",
+    "wd5": "วันศุกร์",
+    "wd6": "วันเสาร์",
+    "usage": "ออกแบบสำหรับผู้สูงอายุบนแท็บเล็ตตั้งโต๊ะ หน้าจอหลัก**ไม่มีปุ่มใดๆ** เพื่อกันกดพลาด กด**จุดมุมขวาบนค้างไว้ 2 วินาที**เพื่อเปิดตั้งค่า",
+    "installApple": "ใน Safari แตะ **แชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม**",
+    "installAndroid": "ใน Chrome เปิด **เมนู ⋮** แล้วเลือก **ติดตั้ง** หรือ **เพิ่มลงในหน้าจอหลัก**",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิดหน้านี้",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก **ตรวจสอบและติดตั้งการอัปเดต** เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ **HTML ออฟไลน์** โดยไม่อัปเดตแอปที่ติดตั้ง",
+    "fixedVersion": "ไฟล์ **HTML** นี้จะไม่อัปเดตอัตโนมัติแม้เชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายคำว่าไต้หวัน หวังว่าเครื่องมือเล็กๆ นี้จะช่วยให้ทุกวันของคุณง่ายขึ้น",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "บันทึกการอัปเดตแล้ว จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดลองอีกครั้งเมื่อออนไลน์",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าในแท็บใหม่พร้อมการตั้งค่าแยก หรือดาวน์โหลดไฟล์ HTML",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "เชื่อมต่ออินเทอร์เน็ตแล้วเปิดประวัติอีกครั้ง",
+    "share": "แชร์แอปนี้",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareManual": "คัดลอกลิงก์:",
+    "moreApps": "แอปอื่นจาก TaiOne ↗",
+    "moreAppsLabel": "ดูแอปเพิ่มเติมจาก TaiOne",
+    "errorNotice": "เกิดข้อผิดพลาด โปรดโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่า",
+    "errorReset": "รีเซ็ตและโหลดใหม่",
+    "errorReload": "โหลดใหม่",
+    "holdUnlocking": "กดค้างไว้เพื่อเปิดการตั้งค่า ({s} วิ)…",
+    "todayOnlyToggle": "แสดงเฉพาะวันนี้ (ล้างอัตโนมัติพรุ่งนี้)",
+    "undoNote": "ย้อนกลับข้อความก่อนหน้า",
+    "showLunarLabel": "แสดงวันจันทรคติและสารทจีน",
+    "moreInfoHeading": "แชร์ ติดตั้งออฟไลน์ และข้อมูลเพิ่มเติม",
+    "doneBtn": "เสร็จสิ้น กลับไปที่นาฬิกา"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  var parts = String(tag).toLowerCase().replace(/_/g, '-').split('-');
+  var base = parts[0];
+  var rest = parts.slice(1);
+  if (base === 'zh') {
+    if (rest.indexOf('hant') !== -1) return 'zh-TW';
+    if (rest.indexOf('hans') !== -1) return 'zh-CN';
+    for (var i = 0; i < rest.length; i++) {
+      if (rest[i] === 'tw' || rest[i] === 'hk' || rest[i] === 'mo') return 'zh-TW';
+    }
+    return 'zh-CN';
+  }
+  if (Object.prototype.hasOwnProperty.call(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  var primary = (preferences && preferences.length > 0 && preferences[0]) ? preferences[0] : language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages: messages, matchLanguage: matchLanguage, detectLanguage: detectLanguage };
+</script>
+<script>
+// Generated by tools/home.mjs from tools/directory-names.json.
+const homeNames = {
+  "en": "Day Clock",
+  "zh-TW": "日夜桌邊日曆鐘",
+  "zh-CN": "日夜桌边日历钟",
+  "ja": "昼夜がわかる卓上日めくり時計",
+  "ko": "주야 구분 탁상 달력 시계",
+  "es": "Reloj calendario día y noche",
+  "pt": "Relógio calendário dia e noite",
+  "fr": "Horloge calendrier jour et nuit",
+  "de": "Tag-Nacht-Kalenderuhr",
+  "it": "Orologio calendario giorno e notte",
+  "ru": "Настольные часы-календарь",
+  "tr": "Gece gündüz takvim saati",
+  "ar": "ساعة تقويم للنهار والليل",
+  "hi": "दिन-रात कैलेंडर घड़ी",
+  "bn": "দিন-রাত ক্যালেন্ডার ঘড়ি",
+  "id": "Jam kalender siang malam",
+  "vi": "Đồng hồ lịch ngày đêm",
+  "th": "นาฬิกาปฏิทินกลางวันกลางคืน"
+};
+
+function updateInstallName(code) {
+  var name = homeNames[code] || homeNames.en;
+  document.title = name;
+  var metas = document.querySelectorAll('meta[name="apple-mobile-web-app-title"],meta[name="application-name"]');
+  for (var i = 0; i < metas.length; i++) {
+    metas[i].content = name;
+  }
+  var link = document.getElementById('installManifest');
+  if (!link || location.protocol === 'file:') return;
+  var url = code === 'en' ? './manifest.webmanifest' : './manifest-' + code + '.webmanifest';
+  if (link.getAttribute('href') !== url) link.setAttribute('href', url);
+}
+</script>
+<script>
+'use strict';
+
+// Offline Chinese lunar calendar & 24 solar terms lookup table (2024-2035), ES2018-clean.
+// No dependency on Intl chinese calendar (which is missing or inconsistent on older iPad/Android WebViews).
+(function (root) {
+  // [lunarYear, cnyMonth, cnyDay, leapMonth (0=none), month30Bitmask (bit 0 = first month)]
+  var LUNAR_YEARS = [
+    [2023, 1, 22, 2, 0x15b2],
+    [2024, 2, 10, 0, 0x06d2],
+    [2025, 1, 29, 6, 0x0ea5],
+    [2026, 2, 17, 0, 0x0f25],
+    [2027, 2, 7, 0, 0x064a],
+    [2028, 1, 26, 5, 0x0c97],
+    [2029, 2, 13, 0, 0x04ab],
+    [2030, 2, 2, 0, 0x055b],
+    [2031, 1, 23, 3, 0x0ad6],
+    [2032, 2, 11, 0, 0x0b69],
+    [2033, 1, 31, 11, 0x1752],
+    [2034, 2, 19, 0, 0x0b52],
+    [2035, 2, 8, 0, 0x0b25]
+  ];
+
+  // Compact 24 solar terms day-of-month table for 2024-2035 ('A'=1 .. 'X'=24, UTC+8).
+  var SOLAR_TERM_DAYS = {
+    2024: 'FTDSETDSETEUFVGVGVHWGVFU',
+    2025: 'ETCRETDTEUEUGVGWGWHWGVGU',
+    2026: 'ETDRETETEUEUGWGWGWHWGVGV',
+    2027: 'ETDSFUETFUFUGWHWHWHWGVGV',
+    2028: 'FTDSETDSETEUFVGVGVHWGVFU',
+    2029: 'ETCRETDTEUEUGVGWGWHWGVGU',
+    2030: 'ETDRETETEUEUGWGWGWHWGVGV',
+    2031: 'ETDSFUETFUFUGWHWHWHWGVGV',
+    2032: 'FTDSETDSETEUFVGVGVHWGVFU',
+    2033: 'ETCRETDTEUEUGVGWGWHWGVGU',
+    2034: 'ETDRETETEUEUGWGWGWHWGVGV',
+    2035: 'ETDSFUETEUFUGWGWHWHWGVGV'
+  };
+
+  var TERMS_TW = [
+    '小寒', '大寒', '立春', '雨水', '驚蟄', '春分',
+    '清明', '穀雨', '立夏', '小滿', '芒種', '夏至',
+    '小暑', '大暑', '立秋', '處暑', '白露', '秋分',
+    '寒露', '霜降', '立冬', '小雪', '大雪', '冬至'
+  ];
+  var TERMS_CN = [
+    '小寒', '大寒', '立春', '雨水', '惊蛰', '春分',
+    '清明', '谷雨', '立夏', '小满', '芒种', '夏至',
+    '小暑', '大暑', '立秋', '处暑', '白露', '秋分',
+    '寒露', '霜降', '立冬', '小雪', '大雪', '冬至'
+  ];
+  var MONTHS_ZH = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+  var DAYS_ZH = [
+    '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+    '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+    '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
+  ];
+  var STEMS = '甲乙丙丁戊己庚辛壬癸';
+  var BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
+  var ZODIAC_TW = '鼠牛虎兔龍蛇馬羊猴雞狗豬';
+  var ZODIAC_CN = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
+
+  function dayNumber(y, m, d) {
+    return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+  }
+
+  function getSolarTerm(y, m, d) {
+    var row = SOLAR_TERM_DAYS[y];
+    if (!row) return null;
+    var idx0 = (m - 1) * 2;
+    if (row.charCodeAt(idx0) - 64 === d) {
+      return { index: idx0, tw: TERMS_TW[idx0], cn: TERMS_CN[idx0] };
+    }
+    var idx1 = idx0 + 1;
+    if (row.charCodeAt(idx1) - 64 === d) {
+      return { index: idx1, tw: TERMS_TW[idx1], cn: TERMS_CN[idx1] };
+    }
+    return null;
+  }
+
+  function getLunarDate(y, m, d) {
+    if (y < 2024 || y > 2035) return null;
+    var target = dayNumber(y, m, d);
+    var entry = null;
+    for (var i = LUNAR_YEARS.length - 1; i >= 0; i--) {
+      var cny = dayNumber(LUNAR_YEARS[i][0], LUNAR_YEARS[i][1], LUNAR_YEARS[i][2]);
+      if (target >= cny) {
+        entry = LUNAR_YEARS[i];
+        target -= cny;
+        break;
+      }
+    }
+    if (!entry) return null;
+
+    var lunarYear = entry[0];
+    var leap = entry[3];
+    var mask = entry[4];
+    var totalMonths = leap > 0 ? 13 : 12;
+    var lunarMonth = 1;
+    var isLeap = false;
+    var found = false;
+
+    for (var idx = 0; idx < totalMonths; idx++) {
+      var len = (mask & (1 << idx)) ? 30 : 29;
+      if (target < len) {
+        if (leap > 0) {
+          if (idx === leap) {
+            lunarMonth = leap;
+            isLeap = true;
+          } else if (idx > leap) {
+            lunarMonth = idx;
+          } else {
+            lunarMonth = idx + 1;
+          }
+        } else {
+          lunarMonth = idx + 1;
+        }
+        found = true;
+        break;
+      }
+      target -= len;
+    }
+    if (!found) return null;
+
+    var lunarDay = target + 1;
+    var gzIdx = ((lunarYear - 1984) % 60 + 60) % 60;
+    var ganZhi = STEMS.charAt(gzIdx % 10) + BRANCHES.charAt(gzIdx % 12);
+    var zodiacIdx = gzIdx % 12;
+    var term = getSolarTerm(y, m, d);
+
+    return {
+      lunarYear: lunarYear,
+      lunarMonth: lunarMonth,
+      isLeap: isLeap,
+      lunarDay: lunarDay,
+      monthTW: (isLeap ? '閏' : '') + MONTHS_ZH[lunarMonth - 1] + '月',
+      monthCN: (isLeap ? '闰' : '') + MONTHS_ZH[lunarMonth - 1] + '月',
+      dayLabel: DAYS_ZH[lunarDay - 1],
+      ganZhi: ganZhi,
+      zodiacTW: ZODIAC_TW.charAt(zodiacIdx),
+      zodiacCN: ZODIAC_CN.charAt(zodiacIdx),
+      isFirst: lunarDay === 1,
+      isFifteenth: lunarDay === 15,
+      solarTerm: term
+    };
+  }
+
+  var api = { getLunarDate: getLunarDate, getSolarTerm: getSolarTerm };
+  root.dayClockLunar = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+
+// Pure logic exported for Node tests and used by the browser UI (ES2018-clean).
+var DAY_CLOCK_SCHEMA = 1;
+var DEFAULT_SETTINGS = {
+  schemaVersion: DAY_CLOCK_SCHEMA,
+  dailyNote: '',
+  dailyNoteDate: '',
+  dailyNoteTodayOnly: true,
+  weeklyNotes: ['', '', '', '', '', '', ''],
+  showDefaultTip: true,
+  themeMode: 'auto',
+  dayStart: 6,
+  nightStart: 19,
+  hourFormat: 12,
+  fontSize: 'large',
+  showSeconds: false,
+  showLunar: true
+};
+
+function cloneDefaults() {
+  return {
+    schemaVersion: DAY_CLOCK_SCHEMA,
+    dailyNote: '',
+    dailyNoteDate: '',
+    dailyNoteTodayOnly: true,
+    weeklyNotes: ['', '', '', '', '', '', ''],
+    showDefaultTip: true,
+    themeMode: 'auto',
+    dayStart: 6,
+    nightStart: 19,
+    hourFormat: 12,
+    fontSize: 'large',
+    showSeconds: false,
+    showLunar: true
+  };
+}
+
+function getLocalDateKey(date) {
+  var d = date || new Date();
+  var y = d.getFullYear();
+  var m = d.getMonth() + 1;
+  var day = d.getDate();
+  return String(y) + '-' + (m < 10 ? '0' + m : String(m)) + '-' + (day < 10 ? '0' + day : String(day));
+}
+
+function isDailyNoteExpired(settings, todayKey) {
+  return Boolean(
+    settings &&
+    settings.dailyNoteTodayOnly !== false &&
+    todayKey &&
+    settings.dailyNoteDate &&
+    settings.dailyNoteDate !== todayKey
+  );
+}
+
+function restoreSettings(raw) {
+  var def = cloneDefaults();
+  if (!raw) return def;
+  try {
+    var data = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return def;
+    if (data.schemaVersion !== undefined && data.schemaVersion !== DAY_CLOCK_SCHEMA) return def;
+    if (typeof data.dailyNote === 'string') def.dailyNote = data.dailyNote.slice(0, 160);
+    if (typeof data.dailyNoteDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.dailyNoteDate)) {
+      def.dailyNoteDate = data.dailyNoteDate;
+    }
+    if (typeof data.dailyNoteTodayOnly === 'boolean') def.dailyNoteTodayOnly = data.dailyNoteTodayOnly;
+    if (Array.isArray(data.weeklyNotes) && data.weeklyNotes.length === 7) {
+      for (var i = 0; i < 7; i++) {
+        if (typeof data.weeklyNotes[i] === 'string') def.weeklyNotes[i] = data.weeklyNotes[i].slice(0, 100);
+      }
+    }
+    if (typeof data.showDefaultTip === 'boolean') def.showDefaultTip = data.showDefaultTip;
+    if (data.themeMode === 'auto' || data.themeMode === 'day' || data.themeMode === 'night') {
+      def.themeMode = data.themeMode;
+    }
+    if (Number.isInteger(data.dayStart) && data.dayStart >= 4 && data.dayStart <= 10) {
+      def.dayStart = data.dayStart;
+    }
+    if (Number.isInteger(data.nightStart) && data.nightStart >= 16 && data.nightStart <= 23) {
+      def.nightStart = data.nightStart;
+    }
+    if (data.hourFormat === 12 || data.hourFormat === 24) {
+      def.hourFormat = data.hourFormat;
+    }
+    if (data.fontSize === 'standard' || data.fontSize === 'large' || data.fontSize === 'xlarge') {
+      def.fontSize = data.fontSize;
+    }
+    if (typeof data.showSeconds === 'boolean') def.showSeconds = data.showSeconds;
+    if (typeof data.showLunar === 'boolean') def.showLunar = data.showLunar;
+    return def;
+  } catch (e) {
+    return cloneDefaults();
+  }
+}
+
+function getTimePeriodKey(hour, minute) {
+  var mins = hour * 60 + minute;
+  if (mins >= 300 && mins < 480) return 'periodDawn';       // 05:00 - 07:59
+  if (mins >= 480 && mins < 690) return 'periodMorning';    // 08:00 - 11:29
+  if (mins >= 690 && mins < 810) return 'periodNoon';       // 11:30 - 13:29
+  if (mins >= 810 && mins < 1050) return 'periodAfternoon'; // 13:30 - 17:29
+  if (mins >= 1050 && mins < 1140) return 'periodEvening';  // 17:30 - 18:59
+  if (mins >= 1140 && mins < 1380) return 'periodNight';    // 19:00 - 22:59
+  return 'periodLateNight';                                 // 23:00 - 04:59
+}
+
+function resolveTheme(hour, settings) {
+  if (settings.themeMode === 'day') return 'day';
+  if (settings.themeMode === 'night') return 'night';
+  var ds = settings.dayStart;
+  var ns = settings.nightStart;
+  if (ds < ns) return (hour >= ds && hour < ns) ? 'day' : 'night';
+  return (hour >= ds || hour < ns) ? 'day' : 'night';
+}
+
+function formatClock(hour, minute, second, hourFormat) {
+  var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+  var h = hour;
+  if (hourFormat === 12) {
+    h = hour % 12;
+    if (h === 0) h = 12;
+    return String(h) + ':' + pad(minute);
+  }
+  return pad(h) + ':' + pad(minute);
+}
+
+function resolveReminder(settings, dayOfWeek, t, todayKey) {
+  var daily = isDailyNoteExpired(settings, todayKey) ? '' : (settings.dailyNote || '').trim();
+  var weekly = (settings.weeklyNotes && settings.weeklyNotes[dayOfWeek] ? settings.weeklyNotes[dayOfWeek] : '').trim();
+  if (daily && weekly) {
+    return { visible: true, main: daily, sub: t['wd' + dayOfWeek] + '：' + weekly };
+  }
+  if (daily) return { visible: true, main: daily, sub: '' };
+  if (weekly) return { visible: true, main: weekly, sub: t['wd' + dayOfWeek] };
+  if (settings.showDefaultTip) return { visible: true, main: t.defaultTipText, sub: '' };
+  return { visible: false, main: '', sub: '' };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    DAY_CLOCK_SCHEMA: DAY_CLOCK_SCHEMA,
+    DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    getLocalDateKey: getLocalDateKey,
+    isDailyNoteExpired: isDailyNoteExpired,
+    restoreSettings: restoreSettings,
+    getTimePeriodKey: getTimePeriodKey,
+    resolveTheme: resolveTheme,
+    formatClock: formatClock,
+    resolveReminder: resolveReminder
+  };
+}
+
+function setRichText(node, text) {
+  if (!text || text.indexOf('**') === -1) {
+    node.textContent = text || '';
+    return;
+  }
+  var parts = text.split(/(\*\*[^*]+\*\*)/g);
+  while (node.firstChild) node.removeChild(node.firstChild);
+  for (var i = 0; i < parts.length; i++) {
+    var part = parts[i];
+    if (!part) continue;
+    if (part.indexOf('**') === 0 && part.lastIndexOf('**') === part.length - 2 && part.length > 4) {
+      var strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      node.appendChild(strong);
+    } else {
+      node.appendChild(document.createTextNode(part));
+    }
+  }
+}
+
+if (typeof document !== 'undefined') {
+  var el = function (id) { return document.getElementById(id); };
+  var langKey = 'dayClock.language';
+  var settingsKey = 'dayClock.settings.v1' + (location.protocol === 'file:' ? location.pathname : '');
+  var language = el('language');
+  var dialog = el('settingsDialog');
+  var dialogBackdrop = el('dialogBackdrop');
+  var errorBanner = el('errorBanner');
+  var settingsDot = el('settingsDot');
+  var holdRing = el('holdRing');
+  var holdHint = el('holdHint');
+  var shareStatus = el('shareStatus');
+  var noteUndoBar = el('noteUndoBar');
+  var undoNoteBtn = el('undoNoteBtn');
+  var settings = restoreSettings(null);
+  try { settings = restoreSettings(localStorage.getItem('archive:day-clock:v002:' + settingsKey)); } catch (e) {}
+  if (settings.dailyNote && settings.dailyNote.trim() && !settings.dailyNoteDate) {
+    settings.dailyNoteDate = getLocalDateKey(new Date());
+    try { localStorage.setItem('archive:day-clock:v002:' + settingsKey, JSON.stringify(settings)); } catch (e) {}
+  }
+
+  function readQueryParam(name) {
+    try {
+      if (typeof URLSearchParams === 'function') {
+        return new URLSearchParams(location.search).get(name);
+      }
+    } catch (e) {}
+    var search = (location && location.search) ? location.search.slice(1) : '';
+    if (!search) return null;
+    var pairs = search.split('&');
+    for (var i = 0; i < pairs.length; i++) {
+      var eq = pairs[i].indexOf('=');
+      var key = eq === -1 ? pairs[i] : pairs[i].slice(0, eq);
+      if (key === name) {
+        try { return decodeURIComponent((eq === -1 ? '' : pairs[i].slice(eq + 1)).replace(/\+/g, ' ')); }
+        catch (e) { return null; }
+      }
+    }
+    return null;
+  }
+
+  var choice = matchLanguage(readQueryParam('lang'));
+  if (!choice) {
+    try { choice = matchLanguage(localStorage.getItem('archive:day-clock:v002:' + langKey)); } catch (e) {}
+  }
+
+  var shareTimer;
+  var holdHintTimer;
+  var undoNoteTimer;
+  var lastNoteSnapshot = null;
+  var tickTimer;
+  var wakeLock = null;
+  var requestingWake = false;
+
+  function showErrorEscape(err) {
+    var msg = typeof err === 'string' ? err : (err && err.message ? err.message : '');
+    if (!msg || msg === 'Script error.' || /ResizeObserver loop/i.test(msg)) return;
+    if (!errorBanner) return;
+    closeDialog();
+    errorBanner.hidden = false;
+  }
+
+  var prevOnError = window.onerror;
+  window.onerror = function (message, source, lineno, colno, error) {
+    if (typeof prevOnError === 'function') prevOnError(message, source, lineno, colno, error);
+    if (source && location.protocol !== 'file:' && source.indexOf(location.origin) !== 0) return false;
+    showErrorEscape(error || message);
+    return false;
+  };
+  window.addEventListener('error', function (event) {
+    if (event.filename && location.protocol !== 'file:' && event.filename.indexOf(location.origin) !== 0) return;
+    if (event.error || event.message) showErrorEscape(event.error || event.message);
+  });
+  window.addEventListener('unhandledrejection', function (event) {
+    if (event.reason) showErrorEscape(event.reason);
+  });
+
+  if (el('errorReload')) {
+    el('errorReload').onclick = function () { location.assign(location.href); };
+  }
+  if (el('errorReset')) {
+    el('errorReset').onclick = function () {
+      try { localStorage.removeItem('archive:day-clock:v002:' + settingsKey); } catch (e) {}
+      try { localStorage.removeItem('archive:day-clock:v002:' + langKey); } catch (e) {}
+      location.assign(location.href);
+    };
+  }
+
+  function clearUndoNote() {
+    clearTimeout(undoNoteTimer);
+    lastNoteSnapshot = null;
+    if (noteUndoBar) noteUndoBar.hidden = true;
+  }
+
+  function showUndoNote(prevText, prevDate) {
+    if (!noteUndoBar) return;
+    clearTimeout(undoNoteTimer);
+    lastNoteSnapshot = { text: prevText, date: prevDate };
+    noteUndoBar.hidden = false;
+    undoNoteTimer = setTimeout(clearUndoNote, 5000);
+  }
+
+  function openDialog() {
+    if (!dialog) return;
+    clearUndoNote();
+    syncSettingsInputs();
+    updateWakeLockStatus();
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+      if (dialogBackdrop) dialogBackdrop.hidden = false;
+    }
+  }
+
+  function closeDialog() {
+    if (!dialog) return;
+    if (typeof dialog.close === 'function') {
+      if (dialog.open) dialog.close();
+    } else {
+      dialog.removeAttribute('open');
+      if (dialogBackdrop) dialogBackdrop.hidden = true;
+    }
+    clearShareStatus();
+    clearUndoNote();
+  }
+
+  var closeBtn = el('close');
+  if (closeBtn) {
+    closeBtn.onclick = function (event) {
+      if (typeof dialog.showModal !== 'function') {
+        event.preventDefault();
+        closeDialog();
+      }
+    };
+  }
+  var doneBtn = el('doneSettings');
+  if (doneBtn) {
+    doneBtn.onclick = closeDialog;
+  }
+  if (dialogBackdrop) {
+    dialogBackdrop.onclick = closeDialog;
+  }
+  if (dialog) {
+    dialog.addEventListener('close', function () {
+      clearShareStatus();
+      clearUndoNote();
+      if (dialogBackdrop) dialogBackdrop.hidden = true;
+    });
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem('archive:day-clock:v002:' + settingsKey, JSON.stringify(settings));
+    } catch (e) {}
+    renderClock();
+  }
+
+  // Long-press 2000ms on top-right subtle dot to unlock family settings (zero misoperation).
+  var HOLD_MS = 2000;
+  var holdStart = 0;
+  var holdTimer = null;
+  var holdRaf = null;
+  var holdTriggered = false;
+
+  function showCornerWhisper() {
+    var lang = document.documentElement.lang || 'en';
+    var t = messages[lang] || messages.en;
+    clearTimeout(holdHintTimer);
+    holdHint.classList.remove('holding');
+    holdHint.textContent = t.holdHint;
+    holdHintTimer = setTimeout(function () {
+      holdHint.textContent = '';
+    }, 3000);
+  }
+
+  function updateHoldCountdown(elapsed) {
+    var lang = document.documentElement.lang || 'en';
+    var t = messages[lang] || messages.en;
+    var remainSec = Math.max(1, Math.ceil((HOLD_MS - elapsed) / 1000));
+    var tpl = t.holdUnlocking || 'Hold to unlock ({s}s)…';
+    holdHint.classList.add('holding');
+    holdHint.textContent = tpl.replace('{s}', String(remainSec));
+  }
+
+  function resetHoldVisual(keepHint) {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    if (holdRaf) cancelAnimationFrame(holdRaf);
+    holdRaf = null;
+    holdStart = 0;
+    settingsDot.classList.remove('holding');
+    holdRing.style.strokeDashoffset = '88';
+    holdHint.classList.remove('holding');
+    if (!keepHint) {
+      holdHint.textContent = '';
+    }
+  }
+
+  function stepHoldVisual() {
+    if (!holdStart) return;
+    var elapsed = Date.now() - holdStart;
+    var pct = Math.min(1, elapsed / HOLD_MS);
+    holdRing.style.strokeDashoffset = String(88 * (1 - pct));
+    updateHoldCountdown(elapsed);
+    if (pct < 1) {
+      holdRaf = requestAnimationFrame(stepHoldVisual);
+    }
+  }
+
+  function beginHold(event) {
+    if (event && event.button && event.button !== 0) return;
+    if (holdStart) return;
+    clearTimeout(holdHintTimer);
+    holdTriggered = false;
+    holdStart = Date.now();
+    settingsDot.classList.add('holding');
+    stepHoldVisual();
+    holdTimer = setTimeout(function () {
+      holdTriggered = true;
+      resetHoldVisual(false);
+      openDialog();
+    }, HOLD_MS);
+  }
+
+  function endHold(fromClick) {
+    var wasHolding = holdStart > 0;
+    var fired = holdTriggered;
+    resetHoldVisual(false);
+    if (!fired && (wasHolding || fromClick)) {
+      showCornerWhisper();
+    }
+    holdTriggered = false;
+  }
+
+  if (window.PointerEvent) {
+    settingsDot.addEventListener('pointerdown', beginHold);
+    settingsDot.addEventListener('pointerup', function () { endHold(false); });
+    settingsDot.addEventListener('pointercancel', function () { resetHoldVisual(false); });
+    settingsDot.addEventListener('pointerleave', function () { resetHoldVisual(false); });
+  } else {
+    settingsDot.addEventListener('touchstart', beginHold);
+    settingsDot.addEventListener('touchend', function () { endHold(false); });
+    settingsDot.addEventListener('touchcancel', function () { resetHoldVisual(false); });
+    settingsDot.addEventListener('mousedown', beginHold);
+    settingsDot.addEventListener('mouseup', function () { endHold(false); });
+    settingsDot.addEventListener('mouseleave', function () { resetHoldVisual(false); });
+  }
+  settingsDot.onclick = function () {
+    if (holdTriggered) {
+      holdTriggered = false;
+      return;
+    }
+    showCornerWhisper();
+  };
+  settingsDot.addEventListener('keydown', function (event) {
+    if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) {
+      beginHold(null);
+    }
+  });
+  settingsDot.addEventListener('keyup', function (event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      endHold(false);
+    }
+  });
+
+  window.addEventListener('keydown', function (event) {
+    if (!event.defaultPrevented && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
+        event.key === '?' && !/^(INPUT|TEXTAREA|SELECT)$/.test((event.target && event.target.tagName) || '')) {
+      event.preventDefault();
+      if (dialog.open) closeDialog();
+      else openDialog();
+    }
+  });
+
+  function clearShareStatus() {
+    clearTimeout(shareTimer);
+    if (!shareStatus) return;
+    shareStatus.removeAttribute('data-kind');
+    shareStatus.textContent = '';
+  }
+
+  var shareBtn = el('share');
+  if (shareBtn) {
+    shareBtn.onclick = function () {
+      var code = document.documentElement.lang || 'en';
+      var t = messages[code] || messages.en;
+      var url = 'https://peterkuo.github.io/day-clock/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
+      clearShareStatus();
+      if (navigator.share) {
+        try {
+          navigator.share({ title: document.title, url: url }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            fallbackCopy(url, t);
+          });
+          return;
+        } catch (e) {}
+      }
+      fallbackCopy(url, t);
+    };
+  }
+
+  function fallbackCopy(url, t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(url).then(function () {
+          shareStatus.dataset.kind = 'toast';
+          shareStatus.textContent = t.shareCopied;
+          shareTimer = setTimeout(clearShareStatus, 1800);
+        }).catch(function () {
+          showManualShare(url, t);
+        });
+        return;
+      } catch (e) {}
+    }
+    showManualShare(url, t);
+  }
+
+  function showManualShare(url, t) {
+    shareStatus.dataset.kind = 'manual';
+    shareStatus.textContent = t.shareManual + ' ' + url;
+  }
+
+  // Wake Lock with graceful degradation on older tablets
+  function updateWakeLockStatus() {
+    var info = el('wakeLockInfo');
+    if (!info) return;
+    var lang = document.documentElement.lang || 'en';
+    var t = messages[lang] || messages.en;
+    var supported = Boolean(navigator.wakeLock && typeof navigator.wakeLock.request === 'function');
+    info.textContent = supported ? t.wakeLockActive : t.wakeLockFallback;
+  }
+
+  function syncWakeLock() {
+    if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function' || requestingWake) return;
+    if (document.hidden) {
+      if (wakeLock) {
+        var oldLock = wakeLock;
+        wakeLock = null;
+        try { oldLock.release().catch(function () {}); } catch (e) {}
+      }
+      return;
+    }
+    if (!wakeLock || wakeLock.released) {
+      requestingWake = true;
+      try {
+        navigator.wakeLock.request('screen').then(function (lock) {
+          wakeLock = lock;
+          requestingWake = false;
+          if (document.hidden && wakeLock) syncWakeLock();
+        }).catch(function () {
+          requestingWake = false;
+        });
+      } catch (e) {
+        requestingWake = false;
+      }
+    }
+  }
+
+  var WEEK_IDS = ['wk0', 'wk1', 'wk2', 'wk3', 'wk4', 'wk5', 'wk6'];
+
+  // Wire settings controls
+  function syncSettingsInputs() {
+    el('noteInput').value = settings.dailyNote;
+    el('todayOnlyToggle').checked = settings.dailyNoteTodayOnly !== false;
+    el('defaultTipToggle').checked = settings.showDefaultTip;
+    for (var d = 0; d < 7; d++) {
+      el(WEEK_IDS[d]).value = settings.weeklyNotes[d] || '';
+    }
+    el('themeMode').value = settings.themeMode;
+    el('dayStart').value = String(settings.dayStart);
+    el('nightStart').value = String(settings.nightStart);
+    el('scheduleRow').hidden = settings.themeMode !== 'auto';
+    el('hourFormat').value = String(settings.hourFormat);
+    el('fontSize').value = settings.fontSize;
+    el('showSeconds').checked = settings.showSeconds;
+    el('showLunar').checked = settings.showLunar !== false;
+  }
+
+  el('noteInput').addEventListener('input', function () {
+    clearUndoNote();
+    settings.dailyNote = this.value.slice(0, 160);
+    settings.dailyNoteDate = settings.dailyNote.trim() ? getLocalDateKey(new Date()) : '';
+    saveSettings();
+  });
+  el('todayOnlyToggle').addEventListener('change', function () {
+    settings.dailyNoteTodayOnly = this.checked;
+    if (this.checked && settings.dailyNote.trim() && !settings.dailyNoteDate) {
+      settings.dailyNoteDate = getLocalDateKey(new Date());
+    }
+    saveSettings();
+  });
+  el('defaultTipToggle').addEventListener('change', function () {
+    settings.showDefaultTip = this.checked;
+    saveSettings();
+  });
+
+  function applyNoteWithUndo(nextText) {
+    var prevText = settings.dailyNote || '';
+    var prevDate = settings.dailyNoteDate || '';
+    if (prevText.trim() && prevText !== nextText) {
+      showUndoNote(prevText, prevDate);
+    } else {
+      clearUndoNote();
+    }
+    settings.dailyNote = nextText;
+    settings.dailyNoteDate = nextText.trim() ? getLocalDateKey(new Date()) : '';
+    el('noteInput').value = settings.dailyNote;
+    saveSettings();
+  }
+
+  function bindPreset(btnId, textKey) {
+    el(btnId).onclick = function () {
+      var t = messages[document.documentElement.lang] || messages.en;
+      applyNoteWithUndo(t[textKey]);
+    };
+  }
+  bindPreset('presetMed', 'presetMed');
+  bindPreset('presetClinic', 'presetClinic');
+  bindPreset('presetWarm', 'presetWarm');
+  el('clearNoteBtn').onclick = function () {
+    applyNoteWithUndo('');
+  };
+  if (undoNoteBtn) {
+    undoNoteBtn.onclick = function () {
+      if (!lastNoteSnapshot) return;
+      settings.dailyNote = lastNoteSnapshot.text;
+      settings.dailyNoteDate = lastNoteSnapshot.date;
+      el('noteInput').value = settings.dailyNote;
+      clearUndoNote();
+      saveSettings();
+    };
+  }
+
+  for (var w = 0; w < 7; w++) {
+    (function (idx) {
+      el(WEEK_IDS[idx]).addEventListener('input', function () {
+        settings.weeklyNotes[idx] = this.value.slice(0, 100);
+        saveSettings();
+      });
+    })(w);
+  }
+
+  el('themeMode').addEventListener('change', function () {
+    settings.themeMode = this.value;
+    el('scheduleRow').hidden = settings.themeMode !== 'auto';
+    saveSettings();
+  });
+  el('dayStart').addEventListener('change', function () {
+    settings.dayStart = Number(this.value) || 6;
+    saveSettings();
+  });
+  el('nightStart').addEventListener('change', function () {
+    settings.nightStart = Number(this.value) || 19;
+    saveSettings();
+  });
+  el('hourFormat').addEventListener('change', function () {
+    settings.hourFormat = Number(this.value) === 24 ? 24 : 12;
+    saveSettings();
+  });
+  el('fontSize').addEventListener('change', function () {
+    settings.fontSize = this.value;
+    saveSettings();
+  });
+  el('showSeconds').addEventListener('change', function () {
+    settings.showSeconds = this.checked;
+    saveSettings();
+  });
+  el('showLunar').addEventListener('change', function () {
+    settings.showLunar = this.checked;
+    saveSettings();
+  });
+
+  // Language initialization
+  el('version').textContent = RELEASE + ' · Beta';
+  language.add(new Option('', 'auto'));
+  var langEntries = Object.keys(messages);
+  for (var li = 0; li < langEntries.length; li++) {
+    var lCode = langEntries[li];
+    language.add(new Option(messages[lCode].name, lCode));
+  }
+
+  function translate() {
+    var code = choice || detectLanguage(navigator.languages, navigator.language);
+    var t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    if (typeof updateInstallName === 'function') updateInstallName(code);
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    el('language').setAttribute('aria-label', t.language);
+    el('settingsDot').setAttribute('aria-label', t.help);
+    el('close').setAttribute('aria-label', t.close);
+    el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
+    el('noteInput').placeholder = t.reminderPlaceholder;
+    var nodes = document.querySelectorAll('[data-text]');
+    for (var i = 0; i < nodes.length; i++) {
+      setRichText(nodes[i], t[nodes[i].dataset.text]);
+    }
+    updateWakeLockStatus();
+    renderClock();
+  }
+
+  language.onchange = function () {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem('archive:day-clock:v002:' + langKey, choice);
+      else localStorage.removeItem('archive:day-clock:v002:' + langKey);
+    } catch (e) {}
+    if (location.protocol !== 'file:' && typeof history !== 'undefined' && history.replaceState) {
+      var url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', function () {
+    if (!choice) translate();
+  });
+
+  function updatePeriodIcon(periodKey) {
+    var icon = el('periodIcon');
+    if (!icon) return;
+    if (periodKey === 'periodNight' || periodKey === 'periodLateNight') {
+      icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    } else if (periodKey === 'periodDawn' || periodKey === 'periodEvening') {
+      icon.innerHTML = '<path d="M12 3v3M5.6 7.6l2.1 2.1M18.4 7.6l-2.1 2.1M2 16h20M7 16a5 5 0 0 1 10 0"/>';
+    } else {
+      icon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+    }
+  }
+
+  function formatGregorianDate(now, code, t) {
+    var y = now.getFullYear();
+    var m = now.getMonth() + 1;
+    var d = now.getDate();
+    var wd = t['wd' + now.getDay()];
+    if (code === 'zh-TW' || code === 'zh-CN') {
+      return y + ' 年 ' + m + ' 月 ' + d + ' 日 · ' + wd;
+    }
+    if (code === 'ja') {
+      return y + '年' + m + '月' + d + '日（' + wd + '）';
+    }
+    if (code === 'ko') {
+      return y + '년 ' + m + '월 ' + d + '일 · ' + wd;
+    }
+    try {
+      if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
+        return new Intl.DateTimeFormat(code, {
+          year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+        }).format(now);
+      }
+    } catch (e) {}
+    return y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d) + ' · ' + wd;
+  }
+
+  function renderLunar(now, code, t) {
+    var lunarRow = el('lunarRow');
+    var lunarText = el('lunarText');
+    var badges = el('lunarBadges');
+    while (badges.firstChild) badges.removeChild(badges.firstChild);
+    if (settings.showLunar === false) {
+      lunarRow.hidden = true;
+      return;
+    }
+    var info = (typeof dayClockLunar !== 'undefined')
+      ? dayClockLunar.getLunarDate(now.getFullYear(), now.getMonth() + 1, now.getDate())
+      : null;
+
+    if (!info) {
+      lunarRow.hidden = true;
+      return;
+    }
+    lunarRow.hidden = false;
+
+    if (code === 'zh-TW') {
+      lunarText.textContent = '農曆 ' + info.monthTW + info.dayLabel + ' · ' + info.ganZhi + '年（' + info.zodiacTW + '）';
+    } else if (code === 'zh-CN') {
+      lunarText.textContent = '农历 ' + info.monthCN + info.dayLabel + ' · ' + info.ganZhi + '年（' + info.zodiacCN + '）';
+    } else {
+      lunarText.textContent = t.lunarPrefix + ' ' + info.lunarMonth + '/' + info.lunarDay + (info.isLeap ? '*' : '');
+    }
+
+    if (info.isFirst) {
+      var b1 = document.createElement('span');
+      b1.className = 'lunar-badge';
+      b1.textContent = t.lunarFirstBadge;
+      badges.appendChild(b1);
+    } else if (info.isFifteenth) {
+      var b15 = document.createElement('span');
+      b15.className = 'lunar-badge';
+      b15.textContent = t.lunarFifteenthBadge;
+      badges.appendChild(b15);
+    }
+
+    if (info.solarTerm) {
+      var bt = document.createElement('span');
+      bt.className = 'lunar-badge';
+      if (code === 'zh-TW') bt.textContent = '節氣 · ' + info.solarTerm.tw;
+      else if (code === 'zh-CN') bt.textContent = '节气 · ' + info.solarTerm.cn;
+      else bt.textContent = t.solarTermPrefix + ' · ' + info.solarTerm.tw;
+      badges.appendChild(bt);
+    }
+  }
+
+  function renderClock() {
+    clearTimeout(tickTimer);
+    var now = new Date();
+    var code = document.documentElement.lang || 'en';
+    var t = messages[code] || messages.en;
+    var h = now.getHours();
+    var m = now.getMinutes();
+    var s = now.getSeconds();
+
+    var theme = resolveTheme(h, settings);
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-size', settings.fontSize);
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'night' ? '#11100e' : '#f5f3ec');
+
+    var periodKey = getTimePeriodKey(h, m);
+    el('periodLabel').textContent = t[periodKey];
+    updatePeriodIcon(periodKey);
+
+    el('clockTime').textContent = formatClock(h, m, s, settings.hourFormat);
+    var secEl = el('clockSec');
+    secEl.hidden = !settings.showSeconds;
+    var digitsEl = secEl.parentNode;
+    if (digitsEl && digitsEl.classList) {
+      digitsEl.classList.toggle('has-seconds', Boolean(settings.showSeconds));
+    }
+    if (settings.showSeconds) {
+      secEl.textContent = ':' + (s < 10 ? '0' + s : String(s));
+    }
+
+    el('dateMain').textContent = formatGregorianDate(now, code, t);
+    renderLunar(now, code, t);
+
+    var todayKey = getLocalDateKey(now);
+    if (isDailyNoteExpired(settings, todayKey) && settings.dailyNote) {
+      settings.dailyNote = '';
+      settings.dailyNoteDate = '';
+      try { localStorage.setItem('archive:day-clock:v002:' + settingsKey, JSON.stringify(settings)); } catch (e) {}
+      if (dialog && dialog.open && el('noteInput')) el('noteInput').value = '';
+    }
+
+    var rem = resolveReminder(settings, now.getDay(), t, todayKey);
+    el('reminderCard').hidden = !rem.visible;
+    if (rem.visible) {
+      el('reminderText').textContent = rem.main;
+      var subEl = el('reminderWeekly');
+      subEl.hidden = !rem.sub;
+      subEl.textContent = rem.sub;
+    }
+
+    if (!document.hidden) {
+      var msWait = settings.showSeconds
+        ? (1000 - now.getMilliseconds())
+        : ((60 - s) * 1000 - now.getMilliseconds());
+      tickTimer = setTimeout(renderClock, Math.max(100, msWait));
+    }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    renderClock();
+    syncWakeLock();
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      try { settings = restoreSettings(localStorage.getItem('archive:day-clock:v002:' + settingsKey)); } catch (e) {}
+    }
+    renderClock();
+    syncWakeLock();
+  });
+  window.addEventListener('storage', function (event) {
+    if (event.key !== settingsKey) return;
+    settings = restoreSettings(event.newValue);
+    if (dialog && dialog.open) syncSettingsInputs();
+    renderClock();
+  });
+
+  translate();
+  syncWakeLock();
+}
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  var link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'day-clock-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  var footer = document.querySelector('dialog footer');
+  if (footer && footer.firstChild) footer.insertBefore(link, footer.firstChild);
+  else if (footer) footer.appendChild(link);
+  document.addEventListener('keydown', function (event) {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

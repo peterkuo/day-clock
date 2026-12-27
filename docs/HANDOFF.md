@@ -52,3 +52,5 @@
   - `node --test tools/verify.mjs`：23/23 PASS
   - `stability-lint.mjs day-clock`：PASS（0 error, 0 warn）
   - `stability-smoke.mjs day-clock`：PASS（5/5 gates）
+
+- 2026-12-27 (v003): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
