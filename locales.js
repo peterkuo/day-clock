@@ -92,7 +92,8 @@ var messages = {
     "undoNote": "Undo previous note",
     "showLunarLabel": "Show lunar date & solar terms",
     "moreInfoHeading": "Share, offline install & more",
-    "doneBtn": "Done, back to clock"
+    "doneBtn": "Done, back to clock",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -185,7 +186,8 @@ var messages = {
     "undoNote": "復原剛才內容",
     "showLunarLabel": "顯示農曆與節氣",
     "moreInfoHeading": "分享、離線安裝與更多資訊",
-    "doneBtn": "完成，回到時鐘"
+    "doneBtn": "完成，回到時鐘",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -278,7 +280,8 @@ var messages = {
     "undoNote": "撤销刚才内容",
     "showLunarLabel": "显示农历与节气",
     "moreInfoHeading": "分享、离线安装与更多信息",
-    "doneBtn": "完成，回到时钟"
+    "doneBtn": "完成，回到时钟",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -371,7 +374,8 @@ var messages = {
     "undoNote": "前のメモに戻す",
     "showLunarLabel": "旧暦と二十四節気を表示",
     "moreInfoHeading": "共有・オフライン保存・詳細",
-    "doneBtn": "完了して時計に戻る"
+    "doneBtn": "完了して時計に戻る",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -464,7 +468,8 @@ var messages = {
     "undoNote": "이전 메모 되돌리기",
     "showLunarLabel": "음력 및 절기 표시",
     "moreInfoHeading": "공유, 오프라인 설치 및 더보기",
-    "doneBtn": "완료, 시계로 돌아가기"
+    "doneBtn": "완료, 시계로 돌아가기",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -557,7 +562,8 @@ var messages = {
     "undoNote": "Deshacer nota anterior",
     "showLunarLabel": "Mostrar fecha lunar y términos solares",
     "moreInfoHeading": "Compartir, instalación sin conexión y más",
-    "doneBtn": "Listo, volver al reloj"
+    "doneBtn": "Listo, volver al reloj",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -650,7 +656,8 @@ var messages = {
     "undoNote": "Desfazer nota anterior",
     "showLunarLabel": "Mostrar data lunar e termos solares",
     "moreInfoHeading": "Compartilhar, instalar offline e mais",
-    "doneBtn": "Concluído, voltar ao relógio"
+    "doneBtn": "Concluído, voltar ao relógio",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -743,7 +750,8 @@ var messages = {
     "undoNote": "Rétablir la note précédente",
     "showLunarLabel": "Afficher la date lunaire et les termes solaires",
     "moreInfoHeading": "Partager, installation hors ligne et plus",
-    "doneBtn": "Terminé, retour à l’horloge"
+    "doneBtn": "Terminé, retour à l’horloge",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -836,7 +844,8 @@ var messages = {
     "undoNote": "Vorherige Notiz wiederherstellen",
     "showLunarLabel": "Monddatum und Sonnenbegriffe anzeigen",
     "moreInfoHeading": "Teilen, Offline-Installation & mehr",
-    "doneBtn": "Fertig, zurück zur Uhr"
+    "doneBtn": "Fertig, zurück zur Uhr",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -929,7 +938,8 @@ var messages = {
     "undoNote": "Ripristina nota precedente",
     "showLunarLabel": "Mostra data lunare e termini solari",
     "moreInfoHeading": "Condividi, installazione offline e altro",
-    "doneBtn": "Fatto, torna all’orologio"
+    "doneBtn": "Fatto, torna all’orologio",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -1022,7 +1032,8 @@ var messages = {
     "undoNote": "Вернуть прежнюю заметку",
     "showLunarLabel": "Показывать лунный календарь и сезоны",
     "moreInfoHeading": "Поделиться, офлайн-установка и ещё",
-    "doneBtn": "Готово, вернуться к часам"
+    "doneBtn": "Готово, вернуться к часам",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -1115,7 +1126,8 @@ var messages = {
     "undoNote": "Önceki notu geri al",
     "showLunarLabel": "Ay takvimi ve güneş dönemlerini göster",
     "moreInfoHeading": "Paylaş, çevrimdışı kurulum ve daha fazlası",
-    "doneBtn": "Bitti, saate dön"
+    "doneBtn": "Bitti, saate dön",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -1208,7 +1220,8 @@ var messages = {
     "undoNote": "التراجع واستعادة الملاحظة السابقة",
     "showLunarLabel": "إظهار التقويم القمري والمواسم الشمسية",
     "moreInfoHeading": "المشاركة، التثبيت دون اتصال والمزيد",
-    "doneBtn": "تم، العودة إلى الساعة"
+    "doneBtn": "تم، العودة إلى الساعة",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1301,7 +1314,8 @@ var messages = {
     "undoNote": "पिछला संदेश वापस लाएं",
     "showLunarLabel": "चंद्र तिथि और सौर अवधि दिखाएं",
     "moreInfoHeading": "शेयर, ऑफ़लाइन इंस्टॉल और अधिक",
-    "doneBtn": "पूर्ण, घड़ी पर लौटें"
+    "doneBtn": "पूर्ण, घड़ी पर लौटें",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -1394,7 +1408,8 @@ var messages = {
     "undoNote": "আগের বার্তা ফিরিয়ে আনুন",
     "showLunarLabel": "চান্দ্র তারিখ ও সৌর ঋতু দেখান",
     "moreInfoHeading": "শেয়ার, অফলাইন ইনস্টল ও আরও তথ্য",
-    "doneBtn": "সম্পন্ন, ঘড়িতে ফিরুন"
+    "doneBtn": "সম্পন্ন, ঘড়িতে ফিরুন",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1487,7 +1502,8 @@ var messages = {
     "undoNote": "Kembalikan catatan sebelumnya",
     "showLunarLabel": "Tampilkan tanggal lunar & istilah surya",
     "moreInfoHeading": "Bagikan, pasang offline & lainnya",
-    "doneBtn": "Selesai, kembali ke jam"
+    "doneBtn": "Selesai, kembali ke jam",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1580,7 +1596,8 @@ var messages = {
     "undoNote": "Khôi phục lời nhắn trước",
     "showLunarLabel": "Hiển thị âm lịch và tiết khí",
     "moreInfoHeading": "Chia sẻ, cài đặt ngoại tuyến & thêm",
-    "doneBtn": "Xong, quay lại đồng hồ"
+    "doneBtn": "Xong, quay lại đồng hồ",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -1673,7 +1690,8 @@ var messages = {
     "undoNote": "ย้อนกลับข้อความก่อนหน้า",
     "showLunarLabel": "แสดงวันจันทรคติและสารทจีน",
     "moreInfoHeading": "แชร์ ติดตั้งออฟไลน์ และข้อมูลเพิ่มเติม",
-    "doneBtn": "เสร็จสิ้น กลับไปที่นาฬิกา"
+    "doneBtn": "เสร็จสิ้น กลับไปที่นาฬิกา",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
